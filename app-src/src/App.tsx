@@ -1,0 +1,91 @@
+import { type JSX, useCallback, useEffect, useState } from "react";
+import { liveApi, sb } from "./supabase";
+import { demoApi, setDemoWho, type DemoWho } from "./demo";
+import { AppCtx } from "./ui";
+import type { Data } from "./types";
+import { Login, NewPassword, Onboarding, RegisterPage, cesky } from "./Auth";
+import { Start } from "./Start";
+import { Podminky, Soukromi } from "./Legal";
+import { CookieBar, openCookies } from "./Cookies";
+import { Overview } from "./Overview";
+import { Leads, MyProfile, MyWork } from "./Graduate";
+import { ClientChat, ClientHome, ClientReports } from "./Client";
+import { Clients, Graduates, Projects } from "./Admin";
+
+const DEMO = import.meta.env.MODE === "ukazka";
+const api = DEMO ? demoApi : liveApi;
+
+type Tab = [string, string, (p: { id?: string }) => JSX.Element, number?];
+function tabs(d: Data): Tab[] {
+  if (d.admin) return [["prehled", "Přehled", Overview], ["klienti", "Klienti", Clients, new Set(d.interests.map((i) => i.client_id)).size], ["zakazky", "Zakázky", Projects, d.tasks.filter((t) => t.status === "kontrola").length], ["absolventi", "Absolventi", Graduates, d.profiles.filter((p) => p.role === "absolvent" && p.status === "ceka").length]];
+  if (d.profile?.role === "klient") return [["prehled", "Přehled", ClientHome], ["navstevnost", "Návštěvnost", ClientReports], ["zpravy", "Zprávy", ClientChat]];
+  return [["prehled", "Zakázky", Overview], ["prace", "Moje práce", MyWork], ["firmy", "Firmy", Leads], ["profil", "Profil", MyProfile]];
+}
+const DEMO_LABEL: Record<DemoWho, string> = { firma: "Nová firma", klient: "Klient", absolvent: "Absolvent", spravce: "Vy (správce)" };
+
+export function App() {
+  const [data, setData] = useState<Data | null | undefined>(undefined);
+  const [tab, setTab] = useState(() => location.hash.slice(1));
+  const [toast, setToast] = useState<{ bad: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false), [recovery, setRecovery] = useState(false), [broken, setBroken] = useState("");
+  const [who, setWho] = useState<DemoWho>("firma");
+
+  const load = useCallback(async () => {
+    try { setData(await api.load()); setBroken(""); } catch (e) { setBroken(cesky((e as Error).message)); }
+  }, []);
+  useEffect(() => {
+    void load();
+    const onHash = () => { setTab(location.hash.slice(1)); scrollTo(0, 0); };
+    addEventListener("hashchange", onHash);
+    // Nové úkoly a zprávy se načtou při návratu na stránku
+    const onSee = () => { if (document.visibilityState === "visible") void load(); };
+    if (!DEMO) document.addEventListener("visibilitychange", onSee);
+    const sub = DEMO ? null : sb.auth.onAuthStateChange((ev) => {
+      if (ev === "PASSWORD_RECOVERY") setRecovery(true);
+      if (ev === "SIGNED_IN" || ev === "SIGNED_OUT") setTimeout(load, 0);
+    }).data.subscription;
+    return () => { removeEventListener("hashchange", onHash); document.removeEventListener("visibilitychange", onSee); sub?.unsubscribe(); };
+  }, [load]);
+  useEffect(() => { if (toast && !toast.bad) { const t = setTimeout(() => setToast(null), 4000); return () => clearTimeout(t); } }, [toast]);
+
+  const run = async (job: () => Promise<void>, done?: string) => {
+    setBusy(true); setToast(null);
+    try { await job(); await load(); if (done) setToast({ bad: false, text: done }); return true; }
+    catch (e) { setToast({ bad: true, text: cesky((e as Error).message) }); return false; }
+    finally { setBusy(false); }
+  };
+
+  const list = data ? tabs(data) : [], [name, id] = tab.split("/");
+  const current = list.find((t) => t[0] === name) ?? list[0];
+  const legal = tab === "podminky" ? <Podminky /> : tab === "soukromi" ? <Soukromi /> : null;
+  const ready = !!data && (data.admin || !!data.profile), stopped = !!data && !data.admin && data.profile?.status === "pozastaveny";
+  const waiting = !!data && !data.admin && data.profile?.status === "ceka", inside = ready && !stopped && !waiting && !recovery && !broken && !legal;
+  useEffect(() => { if (data || tab) document.title = `${tab === "podminky" ? "Obchodní podmínky" : tab === "soukromi" ? "Ochrana údajů" : inside ? current?.[1] : tab.startsWith("registrace") ? "Registrace" : "Přihlášení"} | AIOMARKETING.cz`; }, [data, current, tab, inside]);
+  const View = current?.[2];
+  const out = async () => { setData(null); location.hash = "prihlaseni"; await sb.auth.signOut({ scope: "local" }); };
+
+  return <>
+    {DEMO && <div className="demo"><span>Ukázka s vymyšlenými údaji:</span>{(Object.keys(DEMO_LABEL) as DemoWho[]).map((w) => <button key={w} aria-pressed={who === w} onClick={() => { setDemoWho(w); setWho(w); location.hash = ""; setTab(""); setToast(null); void load(); }}>{DEMO_LABEL[w]}</button>)}</div>}
+    <div className={inside ? "shell" : "open"}>
+      <header className="side"><a className="logo" href={inside || DEMO ? "#" : "/"}><b>AIO</b>marketing</a>
+        {inside && <nav aria-label="Hlavní navigace">{list.map(([k, l, , count]) => <a key={k} href={"#" + k} aria-current={k === current?.[0] ? "page" : undefined}>{l}{!!count && <span>{count}</span>}</a>)}</nav>}
+        {data ? <div className="who"><p>{data.profile?.full_name ?? data.email}</p>{!DEMO && <button className="link" onClick={out}>Odhlásit</button>}</div> : !DEMO && tab !== "prihlaseni" && <a className="btn" href="#prihlaseni">Přihlásit se</a>}
+      </header>
+      <div className="body">
+        {legal ? legal
+          : broken ? <main className="gate"><h1>Nepodařilo se načíst data</h1><p>{broken}</p><button className="btn primary" onClick={load}>Zkusit znovu</button></main>
+          : recovery ? <NewPassword done={() => { setRecovery(false); void load(); }} />
+          : data === undefined ? <main className="gate"><p role="status">Načítám…</p></main>
+          : data === null ? (tab === "prihlaseni" ? <Login /> : tab === "registrace" || tab === "registrace-firma" ? <RegisterPage firm={tab !== "registrace"} demo={DEMO} key={tab} /> : <Start api={api} demo={DEMO} />)
+          : <AppCtx.Provider value={{ data, api, run, busy }}>
+            {!ready ? <Onboarding /> : stopped ? <main className="gate"><h1>Účet je zrušený</h1><p>Pokud jde o omyl, napište na michal.micek@edu-partners.cz.</p></main>
+              : waiting ? <main className="gate"><h1>Jste na seznamu</h1><p>Děkujeme, {data.profile!.full_name}. Jakmile vás schválíme, uvidíte tady volné úkoly. Začínáme jednou zkušební zakázkou, takže to může chvíli trvat.</p><button className="btn" onClick={load}>Zkontrolovat znovu</button></main>
+              : <main className="page" key={current![0] + (id ?? "") + who}>{View && <View id={id} />}</main>}
+          </AppCtx.Provider>}
+        <footer className="foot"><p>Edu Partners s.r.o., IČO 28660757 · odpovídá Michal Míček</p><p><a href="#podminky">Obchodní podmínky</a><a href="#soukromi">Ochrana údajů</a><button className="link" onClick={openCookies}>Nastavení cookies</button>{!data && <a href="#registrace">Pro absolventy</a>}</p></footer>
+      </div>
+    </div>
+    {toast && <p role={toast.bad ? "alert" : "status"} className={"toast" + (toast.bad ? " bad" : "")}>{toast.text}<button aria-label="Zavřít" onClick={() => setToast(null)}>×</button></p>}
+    <CookieBar />
+  </>;
+}

@@ -1,0 +1,86 @@
+import { useState } from "react";
+import { Empty, Field, Reveal, Section, den, hod, href, kc, read, useApp } from "./ui";
+import type { Client, Data, Profile } from "./types";
+import { Chat, Docs } from "./Client";
+import { Shares, TaskCard } from "./Graduate";
+import { SKILLS } from "./Auth";
+import { Barometer, Findings, History } from "./Start";
+import { SERVICES } from "./services";
+
+const ST: Record<Profile["status"], string> = { ceka: "Ke schválení", schvaleny: "Schválený", pozastaveny: "Zrušený" };
+
+export function Graduates() {
+  const { data, api, run, busy } = useApp();
+  const [skill, setSkill] = useState(""), [st, setSt] = useState("");
+  const all = data.profiles.filter((p) => p.role === "absolvent"), list = all.filter((p) => (!skill || p.skill === skill) && (!st || p.status === st)).sort((a, b) => Number(b.status === "ceka") - Number(a.status === "ceka"));
+  const count = (u: string) => new Set(data.tasks.filter((t) => t.assignee === u).map((t) => t.project_id)).size;
+  return <Section title="Absolventi" side={<div className="filters"><select aria-label="Dovednost" value={skill} onChange={(e) => setSkill(e.target.value)}><option value="">Všechny dovednosti</option>{SKILLS.map((s) => <option key={s}>{s}</option>)}</select>
+    <select aria-label="Stav" value={st} onChange={(e) => setSt(e.target.value)}><option value="">Všechny stavy</option>{Object.entries(ST).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>}>
+    {list.length ? <div className="scroll"><table><thead><tr><th>Jméno</th><th>Kurz</th><th>Umí nejlépe</th><th className="r">Týdně</th><th className="r">Zakázky</th><th>Stav</th><th></th></tr></thead><tbody>{list.map((p) => <tr key={p.user_id}>
+      <td><strong>{p.full_name}</strong><small><a href={"mailto:" + p.email}>{p.email}</a>{p.phone && <> · {p.phone}</>}</small></td><td>{p.course} {p.course_year}</td>
+      <td>{p.skill}{(p.wants_calls || p.portfolio_url) && <small>{p.wants_calls && "chce volat firmám "}{p.portfolio_url && <a href={href(p.portfolio_url)} target="_blank" rel="noreferrer">ukázka práce</a>}</small>}</td>
+      <td className="r">{hod(p.hours_week ?? 0)}</td><td className="r">{count(p.user_id)}</td><td><span className={"tag " + p.status}>{ST[p.status]}</span></td>
+      <td className="r">{p.status === "schvaleny" ? <button className="link" disabled={busy} onClick={() => run(() => api.setStatus(p.user_id, "pozastaveny"), "Přístup je zrušený.")}>Zrušit přístup</button> : <button className="btn primary" disabled={busy} onClick={() => run(() => api.setStatus(p.user_id, "schvaleny"), p.full_name + " má přístup k úkolům.")}>{p.status === "ceka" ? "Schválit" : "Obnovit"}</button>}</td></tr>)}</tbody></table></div> : <Empty>Nikdo tu není.</Empty>}
+  </Section>;
+}
+
+/** Fáze klienta se počítá z toho, co se opravdu stalo. Ručně se nic nepřepíná. */
+export function stage(d: Data, c: Client): [string, string] {
+  const p = d.projects.filter((x) => x.client_id === c.id);
+  if (p.some((x) => x.status === "bezi")) return ["zakazka", "Běží zakázka"];
+  if (d.interests.some((i) => i.client_id === c.id)) return ["zajem", "Má zájem"];
+  if (p.length) return ["hotovo", "Hotový klient"];
+  if (d.audits.some((a) => a.client_id === c.id)) return ["audit", "Má kontrolu"];
+  return ["novy", "Nový"];
+}
+
+export function Clients({ id }: { id?: string }) {
+  const { data } = useApp();
+  const [q, setQ] = useState("");
+  const one = data.clients.find((c) => c.id === id);
+  if (one) return <ClientDetail key={one.id} c={one} />;
+  const list = data.clients.filter((c) => (c.company + " " + (c.web ?? "") + " " + (c.contact_name ?? "")).toLowerCase().includes(q.toLowerCase()));
+  return <Section title="Klienti" side={<input className="search" type="search" aria-label="Hledat klienta" placeholder="Hledat" value={q} onChange={(e) => setQ(e.target.value)} />}>
+    {list.length ? <div className="scroll"><table className="rows"><thead><tr><th>Firma</th><th>Fáze</th><th className="r">Barometr</th><th>Chce</th><th>Od</th></tr></thead><tbody>{list.map((c) => { const [k, l] = stage(data, c), a = data.audits.find((x) => x.client_id === c.id), w = data.interests.filter((i) => i.client_id === c.id); return <tr key={c.id} onClick={() => { location.hash = "klienti/" + c.id; }}>
+      <td><a href={"#klienti/" + c.id}><strong>{c.company}</strong></a><small>{c.contact_name ?? c.web ?? "bez kontaktu"}</small></td><td><span className={"tag " + k}>{l}</span></td><td className="r">{a ? a.score + " %" : "–"}</td><td>{w.length ? w[0].service + (w.length > 1 ? ` a další (${w.length - 1})` : "") : "–"}</td><td>{den(c.created_at)}</td></tr>; })}</tbody></table></div>
+      : <Empty>{data.clients.length ? "Nic takového tu není." : "Zatím žádná firma. Přibude registrací, nebo ji zapíše konzultant."}</Empty>}</Section>;
+}
+
+function ClientDetail({ c }: { c: Client }) {
+  const { data, api, run, busy } = useApp();
+  const audits = data.audits.filter((a) => a.client_id === c.id), a = audits[0], wants = data.interests.filter((i) => i.client_id === c.id), web = a?.url ?? c.web, orders = data.projects.filter((p) => p.client_id === c.id);
+  const owner = data.profiles.find((p) => p.user_id === c.user_id), [service, setService] = useState(wants[0]?.service ?? SERVICES[0].name);
+  return <><p><a href="#klienti">Zpět na klienty</a></p>
+    <Section title={c.company} side={<span className={"tag " + stage(data, c)[0]}>{stage(data, c)[1]}</span>}>
+      <dl className="info">{([["Kontakt", c.contact_name], ["E-mail", c.email && <a href={"mailto:" + c.email}>{c.email}</a>], ["Telefon", c.phone && <a href={"tel:" + c.phone.replace(/\s/g, "")}>{c.phone}</a>], ["Web", c.web && <a href={href(c.web)} target="_blank" rel="noreferrer">{c.web.replace(/^https?:\/\//, "")}</a>], ["Trápí ho", c.goal], ["Přivedl", data.profiles.find((p) => p.user_id === c.brought_by)?.full_name], ["Poznámka", c.note]] as const).filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      {owner ? <p>{owner.status === "pozastaveny" ? <><span className="tag pozastaveny">Účet je zrušený</span> <button className="link" disabled={busy} onClick={() => run(() => api.setStatus(owner.user_id, "schvaleny"), "Účet je obnovený.")}>Obnovit účet</button></> : <Reveal label="Zrušit účet" link>{(close) => <><p>Firma se do portálu nedostane. Údaje zůstanou a účet můžete obnovit.</p><button className="btn danger" disabled={busy} onClick={async () => { if (await run(() => api.setStatus(owner.user_id, "pozastaveny"), "Účet je zrušený.")) close(); }}>Ano, zrušit účet</button></>}</Reveal>}</p> : <p className="meta">Firma ještě nemá účet.</p>}
+    </Section>
+    <Section title="Zakázky">{wants.length > 0 && <p className="note"><strong>Vybral si:</strong> {wants.map((w) => w.service).join(", ")}</p>}
+      {orders.map((p) => <p key={p.id}><a href="#zakazky">{p.name}</a> · {kc(Number(p.price))}</p>)}
+      <Reveal primary={wants.length > 0} label="Založit zakázku">{(close) => <form onSubmit={async (e) => { const f = read(e); if (await run(() => api.call("aio_new_project", { p_client: c.id, p_service: service, p_price: Number(f.price), p_ambassador: f.ambassador }), "Zakázka běží, úkoly jsou volné.")) close(); }}>
+        <div className="two"><Field label="Služba"><select value={service} onChange={(e) => setService(e.target.value)}>{SERVICES.map((s) => <option key={s.name}>{s.name}</option>)}</select></Field><Field label="Cena bez DPH"><input key={service} name="price" type="number" min={0} defaultValue={SERVICES.find((s) => s.name === service)?.price} required /></Field><Field label="Ambasador"><Ambassador name="ambassador" /></Field></div>
+        <p className="meta">Zakládejte, až klient potvrdí nabídku a víte, že na to máte lidi.</p><button className="btn primary" disabled={busy}>Založit</button></form>}</Reveal></Section>
+    <Section title="Kontrola webu" side={web && <button className="btn" disabled={busy} onClick={() => run(async () => { const r = await api.audit(web); await api.call("aio_attach_audit", { p_run: r.id, p_client: c.id }); }, "Kontrola je hotová.")}>{busy ? "Kontroluji…" : a ? "Zkontrolovat znovu" : "Zkontrolovat web"}</button>}>
+      {a ? <div className="split"><Barometer score={a.score} before={audits[1]?.score} /><Findings items={a.items} /></div> : <Empty>{web ? "Web ještě není zkontrolovaný." : "Firma nemá zapsaný web."}</Empty>}<History list={audits} /></Section>
+    <Section title="Soubory"><Docs client={c.id} kind="audit" /><Docs client={c.id} kind="report" />
+      <Reveal label="Nahrát PDF">{(close) => <form onSubmit={async (e) => { const file = (e.currentTarget.elements.namedItem("file") as HTMLInputElement).files![0], f = read(e); if (await run(() => api.addDoc(c.id, f.kind as "audit", String(f.title), file), "Klient soubor vidí.")) close(); }}>
+        <div className="two"><Field label="Typ"><select name="kind"><option value="report">Měsíční report</option><option value="audit">Audit</option></select></Field><Field label="Název"><input name="title" required maxLength={120} /></Field><Field label="PDF, nejvýš 20 MB"><input name="file" type="file" accept="application/pdf" required /></Field></div><button className="btn primary" disabled={busy}>Nahrát</button></form>}</Reveal></Section>
+    <Section title="Zprávy"><Chat client={c.id} /></Section></>;
+}
+
+function Ambassador({ value, name, onChange }: { value?: string; name?: string; onChange?: (v: string) => void }) {
+  const { data } = useApp();
+  return <select name={name} aria-label="Ambasador" {...(onChange ? { value, onChange: (e: { target: { value: string } }) => onChange(e.target.value) } : {})}><option value="">Zatím nikdo</option>{Object.entries(data.team).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>;
+}
+
+export function Projects() {
+  const { data, api, run, busy } = useApp();
+  if (!data.projects.length) return <Section title="Zakázky"><Empty>Zatím žádná zakázka. Založíte ji u klienta.</Empty></Section>;
+  return <>{data.projects.map((p) => { const lead = data.clients.find((c) => c.id === p.client_id)?.brought_by, people = (Number(p.price) * Number(p.people_pct)) / 100, tasks = data.tasks.filter((t) => t.project_id === p.id); return (
+    <Section key={p.id} title={p.name} side={<div className="filters"><Ambassador value={p.ambassador ?? ""} onChange={(v) => run(() => api.setProject(p.id, { ambassador: v || null }))} /><select aria-label="Stav zakázky" value={p.status} disabled={busy} onChange={(e) => run(() => api.setProject(p.id, { status: e.target.value as "bezi" }))}><option value="bezi">Běží</option><option value="hotovo">Hotovo</option><option value="zaplaceno">Zaplaceno</option></select></div>}>
+      <dl className="facts"><div><dt>Cena bez DPH</dt><dd>{kc(Number(p.price))}</dd></div><div><dt>Lidem ({Number(p.people_pct)} %)</dt><dd>{kc(people)}</dd></div><div><dt>Edu Partners</dt><dd>{kc(Number(p.price) - people)}</dd></div><div><dt>Úkoly</dt><dd>{tasks.filter((t) => t.status === "hotovo").length} z {tasks.length}</dd></div></dl>
+      {lead && <p className="meta">Klienta přivedl: {data.profiles.find((x) => x.user_id === lead)?.full_name}. Provize se zatím nepočítá.</p>}
+      <details open={tasks.some((t) => t.status === "kontrola")}><summary>Úkoly</summary><div className="board">{tasks.map((t) => <TaskCard key={t.id} t={t} />)}</div></details>
+      <details><summary>Podíly</summary><Shares project={p.id} /></details>
+    </Section>); })}</>;
+}
