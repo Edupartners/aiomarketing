@@ -4,10 +4,6 @@ import type { Share, Task } from "./types";
 import { ProfileFields } from "./Auth";
 import { Chat } from "./Client";
 
-const COLS: { title: string; has: Task["status"][] }[] = [
-  { title: "Volné úkoly", has: ["volne"] }, { title: "Dělá se", has: ["dela", "kontrola"] }, { title: "Hotovo", has: ["hotovo"] },
-];
-
 export function TaskCard({ t }: { t: Task }) {
   const { data, api, run, busy } = useApp();
   const project = data.projects.find((p) => p.id === t.project_id);
@@ -23,7 +19,7 @@ export function TaskCard({ t }: { t: Task }) {
         {logged > 0 && t.status !== "hotovo" && <> · zapsáno {hod(logged)}</>}{t.status === "hotovo" && <> · uznáno {hod(Number(t.approved_h ?? 0))}</>}</p>
       {t.status === "kontrola" && <p className="tag wait">Čeká na kontrolu</p>}
       {t.review_note && <p className="note">Od ambasadora: {t.review_note}</p>}
-      {t.status === "volne" && <button className="btn primary" disabled={busy} onClick={() => run(() => api.call("aio_claim", { p_task: t.id }), "Úkol je váš.")}>Vezmu si to</button>}
+      {t.status === "volne" && !data.admin && <button className="btn primary" disabled={busy} onClick={() => run(() => api.call("aio_claim", { p_task: t.id }), "Úkol je váš.")}>Vezmu si to</button>}
       {mine && t.status === "dela" && <div className="acts">
         <Reveal label="Zapsat hodiny">{(close) => <form onSubmit={async (e) => { const f = read(e); if (await run(() => api.call("aio_log", { p_task: t.id, p_hours: Number(f.hours), p_note: f.note ?? "" }), "Hodiny jsou zapsané.")) close(); }}>
           <Field label="Hodiny"><input name="hours" type="number" step="0.25" min="0.25" max="24" required /></Field>
@@ -44,17 +40,6 @@ export function TaskCard({ t }: { t: Task }) {
   );
 }
 
-export function Board() {
-  const { data } = useApp();
-  const live = data.projects.filter((p) => p.status === "bezi").map((p) => p.id);
-  const tasks = data.tasks.filter((t) => live.includes(t.project_id));
-  if (!live.length) return <Section title="Nástěnka"><Empty>Teď neběží žádná zakázka. Jakmile nějaká přibude, úkoly uvidíte tady.</Empty></Section>;
-  return <Section title="Nástěnka" side={<p className="meta">Najednou můžete mít rozdělané dva úkoly.</p>}>
-    <div className="board">{COLS.map((c) => { const list = tasks.filter((t) => c.has.includes(t.status)); return (
-      <div key={c.title} className="col"><h3>{c.title} <span>{list.length}</span></h3>{list.map((t) => <TaskCard key={t.id} t={t} />)}{!list.length && <Empty>Nic tu není.</Empty>}</div>); })}</div>
-  </Section>;
-}
-
 export function Shares({ project }: { project: string }) {
   const { api, data } = useApp();
   const [rows, setRows] = useState<Share[]>([]);
@@ -69,7 +54,10 @@ export function MyWork() {
   const my = data.tasks.filter((t) => t.assignee === data.uid);
   const time = data.time.filter((t) => t.user_id === data.uid);
   const projects = data.projects.filter((p) => my.some((t) => t.project_id === p.id));
+  const open = my.filter((t) => t.status !== "hotovo"), led = data.projects.filter((p) => p.ambassador === data.uid).map((p) => p.id), check = data.tasks.filter((t) => t.status === "kontrola" && led.includes(t.project_id) && t.assignee !== data.uid);
   return <>
+    {check.length > 0 && <Section title="Čeká na vaši kontrolu"><div className="board">{check.map((t) => <TaskCard key={t.id} t={t} />)}</div></Section>}
+    <Section title="Moje úkoly">{open.length ? <div className="board">{open.map((t) => <TaskCard key={t.id} t={t} />)}</div> : <Empty>Nic rozdělaného nemáte. Volné úkoly najdete v <a href="#prehled">přehledu zakázek</a>.</Empty>}</Section>
     <Section title="Moje praxe">
       <dl className="facts"><div><dt>Hotové úkoly</dt><dd>{my.filter((t) => t.status === "hotovo").length}</dd></div><div><dt>Rozdělané</dt><dd>{my.filter((t) => t.status !== "hotovo").length}</dd></div><div><dt>Zapsané hodiny</dt><dd>{hod(time.reduce((a, b) => a + Number(b.hours), 0))}</dd></div></dl>
     </Section>

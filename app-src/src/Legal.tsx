@@ -1,0 +1,40 @@
+import type { ReactNode } from "react";
+
+/** Změna textu podmínek = nové datum. Ukládá se k registraci, aby bylo jasné, s čím člověk souhlasil. */
+export const TERMS = "2026-12-29";
+const Kdo = () => <>Edu Partners s.r.o., IČO 28660757, DIČ CZ28660757, Raisova 889/5, Mariánské Hory, 709 00 Ostrava, zapsaná u Krajského soudu v Ostravě, oddíl C, vložka 37617</>;
+const Mail = () => <a href="mailto:michal.micek@edu-partners.cz">michal.micek@edu-partners.cz</a>;
+const Doc = ({ title, children }: { title: string; children: ReactNode }) => <main className="legal"><p><a href="#">Zpět</a></p><h1>{title}</h1><p className="meta">Platí od 29. 12. 2026</p>{children}</main>;
+
+export const Podminky = () => <Doc title="Obchodní podmínky pro firmy">
+  <div className="brief"><strong>To hlavní ve zkratce</strong><ul><li>Na zakázkách pracují absolventi našich kurzů, kteří získávají praxi. Služby jsou placené, ale levnější.</li><li>Kontroluje je zkušenější ambasador. Za výsledek vám odpovídá Edu Partners s.r.o.</li><li>Na dodání i opravu chyb si proto necháváme delší čas.</li><li>Výběr služeb v aplikaci není objednávka. Nic neplatíte, dokud nepotvrdíte nabídku.</li></ul></div>
+  <h2>1. Kdo službu poskytuje</h2><p>AIO marketing (aiomarketing.cz) provozuje <Kdo /> (dále „my“). Odpovědnou osobou je Michal Míček, <Mail />, +420 606 663 826. Podmínky platí pro podnikatele a právnické osoby, které si u nás založí účet nebo objednají službu (dále „vy“). Spotřebitelům služby neposkytujeme.</p>
+  <h2>2. Služby slouží i k získání praxe</h2><p>Služby jsou placené. Jejich smyslem je zároveň dát absolventům kurzů Edu Partners praxi na skutečných zakázkách. Berete na vědomí, že práci provádějí i lidé, kteří s praxí začínají, a že tomu odpovídá cena a delší doba dodání. Každý výstup před předáním kontroluje ambasador zakázky.</p>
+  <h2>3. Účet</h2><p>Uvádějte pravdivé údaje a chraňte své heslo. Účet můžete kdykoli zrušit e-mailem na <Mail />.</p><p>Máme právo účet omezit nebo zrušit, zejména když uvedete nepravdivé údaje, porušíte tyto podmínky, neplatíte, chováte se nevhodně k našim lidem nebo aplikaci zneužíváte. Můžeme ho zrušit i bez uvedení důvodu, pokud vám to oznámíme e-mailem 14 dní předem. Při závažném porušení ho zrušíme hned. Už zaplacené a neprovedené služby vám v takovém případě vrátíme.</p>
+  <h2>4. Kontrola webu zdarma</h2><p>Kontrola je automatická a orientační. Prochází veřejně dostupnou úvodní stránku a několik technických souborů. Výsledek v procentech je naše vlastní hodnocení, ne známka od ChatGPT, Googlu ani jiné služby.</p>
+  <h2>5. Objednávka</h2><p>Výběr služeb v aplikaci je nezávazná poptávka. Pošleme vám nabídku s rozsahem, cenou a termínem. Smlouva vzniká, až když nabídku potvrdíte e-mailem nebo v aplikaci a my potvrzení přijmeme. Zakázku můžeme odmítnout, hlavně když na ni nemáme vhodné lidi.</p>
+  <h2>6. Cena a placení</h2><p>Ceny jsou bez DPH, kterou připočteme podle zákona. Platí se na fakturu se splatností 14 dní, pokud se nedohodneme jinak. Práci nad dohodnutý rozsah uděláme jen po vašem předchozím souhlasu s cenou.</p>
+  <h2>7. Co potřebujeme od vás</h2><p>Podklady, přístupy k webu a připomínky dodejte včas. O dobu, kdy na ně čekáme, se posouvá termín. Odpovídáte za to, že máte práva k textům, fotkám a značkám, které nám předáte. Před zásahem do webu si zajistěte zálohu, nebo nás o ni požádejte.</p>
+  <h2>8. Předání a oprava chyb</h2><p>Hotovou práci zkontrolujte do 14 dnů. Když se neozvete, považujeme ji za převzatou. Chyby, které jsme způsobili, opravíme zdarma. Protože služby slouží k získání praxe, máme na opravu 30 dní od nahlášení. Když kvůli naší chybě web nefunguje, začneme ji řešit nejpozději následující pracovní den. Chyby hlaste do 6 měsíců od předání.</p>
+  <h2>9. Co neslibujeme</h2><p>Nezaručujeme, že vás umělá inteligence doporučí, konkrétní pozici ve vyhledávači, počet návštěv ani výši tržeb. O tom rozhodují jiné služby, na které nemáme vliv.</p>
+  <h2>10. Odpovědnost</h2><p>Za provedení služby vám odpovídáme my, ne jednotliví absolventi. Celková náhrada škody je omezená cenou, kterou jste za danou službu zaplatili. Neodpovídáme za ušlý zisk. Omezení neplatí pro škodu způsobenou úmyslně nebo z hrubé nedbalosti ani tam, kde ho zákon nedovoluje.</p>
+  <h2>11. Práva k výsledkům a mlčenlivost</h2><p>Po zaplacení můžete výsledky užívat bez omezení místa, času a způsobu a dál je upravovat. Vaše neveřejné informace nikomu nepředáme mimo lidi, kteří na zakázce pracují, a ti jsou vázáni mlčenlivostí. Zakázku ukážeme jako referenci nebo v portfoliu absolventa jen s vaším souhlasem.</p>
+  <h2>12. Ukončení a změny</h2><p>Měsíční péči se zaváděcí cenou sjednáváme na 12 měsíců, potom ji lze vypovědět s měsíční výpovědní dobou. Podmínky můžeme změnit, změnu oznámíme e-mailem aspoň 30 dní předem. Na už potvrzené zakázky se nová verze nevztahuje. Vztahy se řídí českým právem a spory rozhodují české soudy.</p>
+</Doc>;
+
+export const Soukromi = () => <Doc title="Ochrana osobních údajů a cookies">
+  <div className="brief"><strong>To hlavní ve zkratce</strong><ul><li>Bereme jen údaje, které potřebujeme k zakázkám a praxi. Neprodáváme je.</li><li>Kontakty klientů vidí jen správce, ambasador zakázky a ten, kdo firmu přivedl.</li><li>Heslo nikdo z nás nevidí.</li></ul></div>
+  <h2>Kdo za údaje odpovídá</h2><p>Správcem je <Kdo />. Ve věcech osobních údajů pište na <Mail />.</p>
+  <h2>Co zpracováváme a proč</h2><div className="scroll"><table><thead><tr><th>Kdo a co</th><th>Proč</th><th>Právní důvod</th><th>Jak dlouho</th></tr></thead><tbody>
+    <tr><td><strong>Firmy:</strong> jméno, e-mail, telefon, firma, web, výsledky kontrol, zprávy, výběr služeb</td><td>Účet, nabídka, zakázka</td><td>Smlouva a jednání o ní</td><td>Po dobu účtu a 3 roky potom</td></tr>
+    <tr><td><strong>Absolventi:</strong> jméno, e-mail, telefon, kurz, dovednosti, časové možnosti, odkaz na práci, úkoly a hodiny</td><td>Zapojení do zakázek, rozdělení odměny, potvrzení o praxi</td><td>Smlouva a jednání o ní</td><td>Po dobu účtu a 3 roky potom</td></tr>
+    <tr><td><strong>Firmy, které zapsal konzultant:</strong> kontakt na firmu a poznámka</td><td>Oslovení firmy s nabídkou</td><td>Oprávněný zájem</td><td>1 rok, když nevznikne spolupráce</td></tr>
+    <tr><td><strong>Faktury</strong></td><td>Účetnictví a daně</td><td>Zákonná povinnost</td><td>10 let</td></tr>
+    <tr><td><strong>Kontrola webu bez účtu:</strong> adresa webu, výsledek, otisk IP adresy</td><td>Ukázání výsledku, ochrana před zneužitím</td><td>Oprávněný zájem</td><td>30 dní</td></tr>
+  </tbody></table></div>
+  <h2>Kdo se k údajům dostane</h2><p>Naši lidé jen v rozsahu své role. Aplikace běží u společnosti Supabase, databáze je v Irsku. Web vydává GitHub. Tito dodavatelé mohou mít technický přístup i ze zemí mimo EU, především z USA. V takovém případě se předání opírá o rozhodnutí Evropské komise nebo standardní smluvní doložky. Údaje dál předáme účetní a úřadům, když nám to ukládá zákon.</p>
+  <h2>Společný účet s micek.academy</h2><p>Přihlašovací účet je společný s aplikací micek.academy, kterou provozujeme také. Údaje z AIO marketingu jsou uložené odděleně a v akademii se nezobrazují.</p>
+  <h2>Jak údaje chráníme</h2><p>Spojení je šifrované a hesla jsou uložená jen jako otisk. Přístup k údajům hlídá databáze u každého dotazu zvlášť. Soubory klientů nejsou veřejné, odkaz ke stažení platí dvě minuty.</p>
+  <h2>Vaše práva</h2><p>Můžete chtít údaje vidět, opravit, vymazat, omezit jejich zpracování nebo je přenést jinam, a můžete vznést námitku proti zpracování z oprávněného zájmu. Napište na <Mail />, odpovíme do měsíce. Stížnost můžete podat u Úřadu pro ochranu osobních údajů, uoou.gov.cz. Automaticky o vás nerozhodujeme.</p>
+  <h2 id="cookies">Cookies</h2><p>Aplikace si v prohlížeči ukládá jen to, bez čeho nefunguje: přihlášení, rozdělanou kontrolu webu a vaši volbu na liště. K tomu souhlas není potřeba. Měření návštěvnosti zapneme jen lidem, kteří ho na liště povolí. Volbu změníte odkazem „Nastavení cookies“ dole na stránce.</p>
+</Doc>;

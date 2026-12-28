@@ -30,8 +30,8 @@ export function Section({ title, side, children }: { title: string; side?: React
 export const Empty = ({ children }: { children: ReactNode }) => <p className="empty">{children}</p>;
 
 /** Tlačítko, které na místě rozbalí formulář. */
-export function Reveal({ label, primary, children }: { label: string; primary?: boolean; children: (close: () => void) => ReactNode }) {
+export function Reveal({ label, primary, link, children }: { label: string; primary?: boolean; link?: boolean; children: (close: () => void) => ReactNode }) {
   const [open, setOpen] = useState(false);
-  if (!open) return <button type="button" className={"btn" + (primary ? " primary" : "")} onClick={() => setOpen(true)}>{label}</button>;
-  return <div className="reveal">{children(() => setOpen(false))}<button type="button" className="link" onClick={() => setOpen(false)}>Zrušit</button></div>;
+  if (!open) return <button type="button" className={link ? "link" : "btn" + (primary ? " primary" : "")} onClick={() => setOpen(true)}>{label}</button>;
+  return <div className="reveal">{children(() => setOpen(false))}<button type="button" className="link" onClick={() => setOpen(false)}>Zavřít bez uložení</button></div>;
 }

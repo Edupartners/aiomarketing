@@ -16,6 +16,7 @@ create table public.aio_profiles (
   hours_week int check (hours_week between 0 and 60),
   wants_calls boolean not null default false,
   portfolio_url text check (portfolio_url ~* '^https?://' and length(portfolio_url) <= 300),
+  terms_version text not null,
   consent_at timestamptz not null default now(),
   created_at timestamptz not null default now()
 );
@@ -29,6 +30,7 @@ create table public.aio_clients (
   email text check (length(email) <= 200),
   phone text check (length(phone) <= 40),
   note text check (length(note) <= 2000),
+  goal text check (length(goal) <= 80),
   brought_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now()
 );
@@ -36,10 +38,26 @@ create table public.aio_clients (
 create table public.aio_audits (
   id uuid primary key default gen_random_uuid(),
   client_id uuid not null references public.aio_clients(id) on delete cascade,
-  summary text,
+  url text not null,
+  score int not null check (score between 0 and 100),
   items jsonb not null default '[]',
   created_at timestamptz not null default now()
 );
+
+-- Výsledky veřejné kontroly webu. Čte a zapisuje jen serverová funkce aio-audit, po 30 dnech se mažou.
+create table public.aio_audit_runs (
+  id uuid primary key default gen_random_uuid(),
+  url text not null,
+  score int not null,
+  items jsonb not null,
+  ip_hash text not null,
+  created_at timestamptz not null default now()
+);
+create index on public.aio_audit_runs (created_at);
+create index on public.aio_audit_runs (ip_hash, created_at);
+alter table public.aio_audit_runs enable row level security;
+revoke all on public.aio_audit_runs from anon, authenticated;
+grant all on public.aio_audit_runs to service_role;
 
 create table public.aio_documents (
   id uuid primary key default gen_random_uuid(),
@@ -124,17 +142,18 @@ language sql stable security definer set search_path = '' as $$
     select 1 from public.aio_projects where id = p_project and ambassador = auth.uid()));
 $$;
 
+create function public.aio_owns_client(p_client uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.aio_clients c join public.aio_profiles p on p.user_id = c.user_id
+    where c.id = p_client and c.user_id = auth.uid() and p.status = 'schvaleny');
+$$;
+
 create function public.aio_sees_client(p_client uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select public.is_admin()
-    or exists (select 1 from public.aio_clients where id = p_client and user_id = auth.uid())
+    or public.aio_owns_client(p_client)
     or (public.aio_approved() and exists (
       select 1 from public.aio_projects where client_id = p_client and ambassador = auth.uid()));
-$$;
-
-create function public.aio_owns_client(p_client uuid) returns boolean
-language sql stable security definer set search_path = '' as $$
-  select exists (select 1 from public.aio_clients where id = p_client and user_id = auth.uid());
 $$;
 
 -- Práva: číst smí jen oprávnění, zapisovat přímo jen správce, ostatní přes funkce níže
@@ -179,26 +198,38 @@ language plpgsql security definer set search_path = '' as $$
 declare v_uid uuid := auth.uid(); v_email text; v_confirmed boolean; v_role text := p->>'role'; v_client uuid;
 begin
   if v_uid is null then raise exception 'Nejste přihlášeni.'; end if;
-  if coalesce((p->>'consent')::boolean, false) is not true then raise exception 'Chybí souhlas se zpracováním údajů.'; end if;
+  if coalesce((p->>'consent')::boolean, false) is not true or coalesce(p->>'terms_version','') = '' then raise exception 'Chybí souhlas s podmínkami.'; end if;
   select email, email_confirmed_at is not null into v_email, v_confirmed from auth.users where id = v_uid;
-  insert into public.aio_profiles (user_id, role, status, full_name, email, phone, course, course_year, skill, hours_week, wants_calls, portfolio_url)
+  insert into public.aio_profiles (user_id, role, status, full_name, email, phone, course, course_year, skill, hours_week, wants_calls, portfolio_url, terms_version)
   values (v_uid, v_role, case when v_role = 'klient' then 'schvaleny' else 'ceka' end,
     trim(p->>'full_name'), v_email, nullif(trim(p->>'phone'),''), nullif(trim(p->>'course'),''),
     nullif(p->>'course_year','')::int, nullif(trim(p->>'skill'),''), nullif(p->>'hours_week','')::int,
-    coalesce((p->>'wants_calls')::boolean, false), nullif(trim(p->>'portfolio_url'),''));
+    coalesce((p->>'wants_calls')::boolean, false), nullif(trim(p->>'portfolio_url'),''), left(p->>'terms_version', 40));
   if v_role = 'klient' then
     -- Firmu, kterou už zapsal konzultant, připojíme podle ověřeného e-mailu
     if v_confirmed then
       update public.aio_clients set user_id = v_uid,
-        web = coalesce(nullif(trim(p->>'web'),''), web), phone = coalesce(nullif(trim(p->>'phone'),''), phone)
+        web = coalesce(nullif(trim(p->>'web'),''), web), goal = nullif(p->>'goal',''), phone = coalesce(nullif(trim(p->>'phone'),''), phone)
       where id = (select id from public.aio_clients where user_id is null and lower(email) = lower(v_email) order by created_at limit 1)
       returning id into v_client;
     end if;
     if v_client is null then
-      insert into public.aio_clients (user_id, company, web, contact_name, email, phone)
-      values (v_uid, trim(p->>'company'), nullif(trim(p->>'web'),''), trim(p->>'full_name'), v_email, nullif(trim(p->>'phone'),''));
+      insert into public.aio_clients (user_id, company, web, contact_name, email, phone, goal)
+      values (v_uid, trim(p->>'company'), nullif(trim(p->>'web'),''), trim(p->>'full_name'), v_email, nullif(trim(p->>'phone'),''), nullif(p->>'goal',''));
     end if;
+    if nullif(p->>'audit','') is not null then perform public.aio_attach_audit((p->>'audit')::uuid, null); end if;
   end if;
+end $$;
+
+-- Hotovou kontrolu webu přiloží k firmě (klient ke své, správce a ambasador k firmě, o kterou se starají)
+create function public.aio_attach_audit(p_run uuid, p_client uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare c uuid := p_client;
+begin
+  if c is null then select id into c from public.aio_clients where user_id = auth.uid(); end if;
+  if c is null or not public.aio_sees_client(c) then raise exception 'K této firmě nemáte přístup.'; end if;
+  insert into public.aio_audits (client_id, url, score, items)
+  select c, url, score, items from public.aio_audit_runs where id = p_run;
 end $$;
 
 create function public.aio_update_profile(p jsonb) returns void
@@ -325,29 +356,38 @@ create function public.aio_set_wants(p_services text[]) returns void
 language plpgsql security definer set search_path = '' as $$
 declare c uuid;
 begin
-  select id into c from public.aio_clients where user_id = auth.uid();
+  select id into c from public.aio_clients where user_id = auth.uid() and public.aio_owns_client(id);
   if c is null then raise exception 'Služby vybírá přihlášený klient.'; end if;
   if cardinality(p_services) > 20 then raise exception 'Vybrali jste příliš mnoho služeb.'; end if;
   delete from public.aio_interests where client_id = c and service <> all (p_services);
   insert into public.aio_interests (client_id, service) select distinct c, x from unnest(p_services) x on conflict do nothing;
 end $$;
 
--- Nová zakázka GEO Visible i s úkoly
-create function public.aio_new_geo_project(p_client uuid, p_price numeric, p_ambassador uuid) returns uuid
+-- Nová zakázka i s úkoly podle služby
+create function public.aio_new_project(p_client uuid, p_service text, p_price numeric, p_ambassador uuid) returns uuid
 language plpgsql security definer set search_path = '' as $$
-declare v uuid;
+declare v uuid; t jsonb;
 begin
   if not public.is_admin() then raise exception 'Zakázku zakládá správce.'; end if;
+  t := case p_service
+    when 'GEO Visible balíček' then '[["Podrobný audit","Jak web a firmu vidí AI dnes. Projděte základní audit a doplňte, co chybí.",3],["Technické opravy","Aby se AI na web dostala a přečetla ho: robots.txt, sitemap, llms.txt, rychlost.",3],["Strukturovaná data","Údaje o firmě, službách, otevírací době a kontaktech ve formátu schema.org.",3],["Texty pro AI","Hlavní stránky a časté otázky tak, jak se zákazníci ptají. Nejvýš pět stránek.",6],["Kontrolní audit","Spusťte kontrolu znovu a porovnejte výsledek před a po.",1],["Vedení zakázky","Kontrola výstupů a kontakt s klientem.",4]]'
+    when 'Google Analytics' then '[["Založení měření","Účet a měřicí kód na webu, souhlas s cookies.",2],["Měření kliknutí","Telefon, e-mail, mapa a formulář.",2],["Vedení zakázky","Kontrola, že data chodí, a předání klientovi.",1]]'
+    when 'Měsíční péče a report' then '[["Měsíční report","Čísla za minulý měsíc a doporučení v běžné řeči.",0.5],["Drobné úpravy webu","Nejvýš 30 minut podle reportu nebo přání klienta.",0.5]]'
+    when 'SEO webu' then '[["Co lidé hledají","Seznam slov a otázek, které zákazníci opravdu píšou.",3],["Titulky a popisky stránek","Každá stránka má vlastní titulek a popis.",3],["Úprava textů","Hlavní stránky podle nalezených slov.",5],["Technická kontrola","Rychlost, mobil, chybné odkazy, sitemap.",2],["Vedení zakázky","Kontrola výstupů a kontakt s klientem.",2]]'
+    when 'Profil firmy na sítích' then '[["Založení nebo oprava profilu","Údaje o firmě, kontakty, otevírací doba.",1],["Obrázky a první příspěvek","Profilový a úvodní obrázek, jeden příspěvek.",1.5],["Vedení zakázky","Kontrola a předání přístupů klientovi.",0.5]]'
+    when 'Texty a grafika' then '[["Zadání","Co má vzniknout, pro koho a kde to bude.",0.5],["Návrh","Text nebo grafika k připomínkám.",2],["Úpravy a předání","Zapracování připomínek a hotové soubory.",0.5]]'
+    when 'Jednoduchý web' then '[["Struktura a podklady","Co na webu bude a co musí dodat klient.",4],["Texty","Hlavní stránka, služby, kontakt.",6],["Vzhled a stavba webu","Nejdřív mobil, potom počítač.",12],["Údaje pro Google a AI","Titulky, strukturovaná data, llms.txt, měření.",3],["Test a spuštění","Kontrola na telefonu, formuláře, doména.",2],["Vedení zakázky","Kontrola výstupů a kontakt s klientem.",3]]'
+  end::jsonb;
+  if t is null then raise exception 'Tuto službu neznáme.'; end if;
   insert into public.aio_projects (client_id, name, price, ambassador)
-  select id, 'GEO Visible: ' || company, p_price, p_ambassador from public.aio_clients where id = p_client returning id into v;
+  select id, p_service || ': ' || company, p_price, p_ambassador from public.aio_clients where id = p_client returning id into v;
   if v is null then raise exception 'Firma neexistuje.'; end if;
-  insert into public.aio_tasks (project_id, title, description, estimate_h, sort, assignee, status) values
-    (v, 'Podrobný audit', 'Jak web a firmu vidí AI dnes. Projděte základní audit a doplňte, co chybí.', 3, 1, null, 'volne'),
-    (v, 'Technické opravy', 'Aby se AI na web dostala a přečetla ho: robots.txt, sitemap, llms.txt, rychlost.', 3, 2, null, 'volne'),
-    (v, 'Strukturovaná data', 'Údaje o firmě, službách, otevírací době a kontaktech ve formátu schema.org.', 3, 3, null, 'volne'),
-    (v, 'Texty pro AI', 'Hlavní stránky a časté otázky tak, jak se zákazníci ptají. Nejvýš pět stránek.', 6, 4, null, 'volne'),
-    (v, 'Kontrolní audit', 'Srovnání před a po. Výsledek patří do portálu klienta.', 1, 5, null, 'volne'),
-    (v, 'Vedení zakázky', 'Kontrola výstupů a kontakt s klientem.', 4, 6, p_ambassador, case when p_ambassador is null then 'volne' else 'dela' end);
+  insert into public.aio_tasks (project_id, title, description, estimate_h, sort, assignee, status)
+  select v, x->>0, x->>1, (x->>2)::numeric, n,
+    case when x->>0 = 'Vedení zakázky' then p_ambassador end,
+    case when x->>0 = 'Vedení zakázky' and p_ambassador is not null then 'dela' else 'volne' end
+  from jsonb_array_elements(t) with ordinality as e(x, n);
+  delete from public.aio_interests where client_id = p_client and service = p_service;
   return v;
 end $$;
 

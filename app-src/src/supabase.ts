@@ -24,7 +24,7 @@ export const liveApi: Api = {
     ]);
     fail(admin.error); fail(team.error);
     return {
-      uid: user.id, email: user.email ?? "", admin: !!admin.data,
+      uid: user.id, email: user.email ?? "", admin: !!admin.data, meta: user.user_metadata ?? {},
       profile: profiles.find((p) => p.user_id === user.id) ?? null,
       profiles, clients, audits, documents, projects, tasks, time, messages, interests,
       team: Object.fromEntries((team.data ?? []).map((t: { user_id: string; full_name: string }) => [t.user_id, t.full_name])),
@@ -38,7 +38,12 @@ export const liveApi: Api = {
   },
   async setStatus(user, status) { fail((await sb.from("aio_profiles").update({ status }).eq("user_id", user)).error); },
   async setProject(id, patch) { fail((await sb.from("aio_projects").update(patch).eq("id", id)).error); },
-  async addAudit(client_id, summary, items) { fail((await sb.from("aio_audits").insert({ client_id, summary, items })).error); },
+  async audit(url) {
+    const { data, error } = await sb.functions.invoke("aio-audit", { body: { url } });
+    if (error) throw new Error("Kontrola teď neodpovídá. Zkuste to prosím za chvíli.");
+    if (data.error) throw new Error(data.error);
+    return data;
+  },
   async addDoc(client_id, kind, title, file) {
     const path = `${client_id}/${crypto.randomUUID()}.pdf`;
     fail((await sb.storage.from("aio-soubory").upload(path, file, { contentType: "application/pdf" })).error);
