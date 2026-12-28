@@ -1,11 +1,13 @@
-import { Empty, Field, Section, den, read, useApp } from "./ui";
+import { useState } from "react";
+import { Empty, Field, Section, den, kc, read, useApp } from "./ui";
+import { PLAIN, PLAIN_TASK, SERVICES, type Service } from "./services";
 import type { Audit, Light } from "./types";
 
 const LIGHT: Record<Light, string> = { ok: "V pořádku", pozor: "Zlepšit", chyba: "Chybí" };
 
-export function AuditView({ a }: { a: Audit }) {
+export function AuditView({ a, plain }: { a: Audit; plain?: boolean }) {
   return <div className="audit">{a.summary && <p className="lead">{a.summary}</p>}
-    <ul>{a.items.map((i) => <li key={i.title} className={i.status}><strong>{i.title}</strong><span className="light">{LIGHT[i.status]}</span><p>{i.note}</p></li>)}</ul><p className="meta">Audit ze dne {den(a.created_at)}</p></div>;
+    <ul>{a.items.map((i) => <li key={i.title} className={i.status}><strong>{plain ? PLAIN[i.title] ?? i.title : i.title}</strong><span className="light">{LIGHT[i.status]}</span><p>{i.note}</p></li>)}</ul><p className="meta">Audit ze dne {den(a.created_at)}</p></div>;
 }
 
 export function Chat({ client }: { client: string }) {
@@ -23,43 +25,52 @@ export function Docs({ client, kind }: { client: string; kind: "audit" | "report
   return <>{list.map((d) => <button key={d.id} className="doc" onClick={() => run(() => api.openDoc(d))}><strong>{d.title}</strong><span>Stáhnout PDF · {den(d.created_at)}</span></button>)}</>;
 }
 
-const OFFER: [string, string, string][] = [
-  ["GEO Visible balíček", "10 000 Kč", "Podrobný audit, technické opravy, strukturovaná data, texty pro AI a kontrola před a po. Nejvýš pět stránek webu."],
-  ["Měsíční péče a report", "399 Kč měsíčně", "Report z Google Analytics a až 30 minut úprav webu každý měsíc. Zaváděcí cena."],
-];
-const EXTRA = ["Google Analytics", "SEO webu", "Profil firmy na sítích", "Texty a grafika", "Jednoduchý web"];
+const cena = (s: Service) => (s.unit === "od" ? "od " : "") + kc(s.price) + (s.unit === "mesic" ? " měsíčně" : s.unit === "hodina" ? " za hodinu" : "");
+
+function Picker() {
+  const { data, api, run, busy } = useApp();
+  const saved = data.interests.map((i) => i.service);
+  const [on, setOn] = useState<string[]>(saved);
+  const bad = (data.audits[0]?.items ?? []).filter((i) => i.status !== "ok").map((i) => i.title);
+  const picked = SERVICES.filter((s) => on.includes(s.name));
+  const sum = (u: Service["unit"][]) => picked.filter((s) => u.includes(s.unit)).reduce((a, s) => a + s.price, 0);
+  const once = sum(["jednou", "od"]), month = sum(["mesic"]), hourly = picked.some((s) => s.unit === "hodina");
+  const same = on.length === saved.length && on.every((x) => saved.includes(x));
+  return <Section title="Co chcete vyřešit?">
+    <p className="lead">Zapněte, co se vás týká. Nic tím neobjednáváte, nejdřív se vám ozveme.</p>
+    <ul className="switches">{SERVICES.map((s) => { const active = on.includes(s.name); return <li key={s.name} className={active ? "on" : ""}>
+      <label><input type="checkbox" role="switch" checked={active} onChange={() => setOn(active ? on.filter((x) => x !== s.name) : [...on, s.name])} />
+        <span className="txt"><strong>{s.want}</strong>{s.check?.some((c) => bad.includes(c)) && <em className="tag wait">Doporučujeme podle auditu</em>}<span>{s.solves}</span></span><span className="cost">{cena(s)}</span></label></li>; })}</ul>
+    <div className="total" aria-live="polite"><p>{picked.length === 0 ? "Zatím nemáte nic vybrané." : <><strong>{[once > 0 && (picked.some((s) => s.unit === "od") ? "od " : "") + kc(once) + " jednorázově", month > 0 && kc(month) + " měsíčně", hourly && "texty a grafika podle rozsahu"].filter(Boolean).join(" + ")}</strong><br />Ceny jsou bez DPH.</>}</p>
+      <button className="btn primary" disabled={busy || same} onClick={() => run(() => api.call("aio_set_wants", { p_services: on }), "Výběr máme. Ozveme se vám.")}>{same && saved.length ? "Výběr je odeslaný" : "Odeslat výběr"}</button></div>
+    <p className="meta">Potřebujete něco jiného? Napište nám to vlastními slovy v záložce Zprávy.</p>
+  </Section>;
+}
 
 export function ClientHome() {
-  const { data, api, run, busy } = useApp();
+  const { data } = useApp();
   const c = data.clients[0];
   if (!c) return <Empty>K účtu není připojená firma. Napište na michal.micek@edu-partners.cz.</Empty>;
   const audit = data.audits[0];
-  const wants = (s: string) => data.interests.some((i) => i.service === s);
-  const want = (s: string) => run(() => api.call("aio_want", { p_service: s }), "Děkujeme, ozveme se vám.");
   return <>
-    <Section title="Výsledek GEO auditu">
-      {audit ? <AuditView a={audit} /> : <p className="note">Audit webu {c.web} připravujeme. Výsledek uvidíte tady.</p>}
+    <Section title="Jak vás vidí umělá inteligence">
+      {audit ? <AuditView a={audit} plain /> : <p className="note">Web {c.web} právě kontrolujeme. Výsledek uvidíte tady, je zdarma.</p>}
       <Docs client={c.id} kind="audit" />
     </Section>
+    <Picker />
     {data.projects.map((p) => { const t = data.tasks.filter((x) => x.project_id === p.id), done = t.filter((x) => x.status === "hotovo").length; return (
-      <Section key={p.id} title="Jak pokračujeme" side={<p className="meta">Hotovo {done} z {t.length}</p>}>
+      <Section key={p.id} title="Co pro vás právě děláme" side={<p className="meta">Hotovo {done} z {t.length}</p>}>
         <progress max={t.length} value={done}>{done} z {t.length}</progress>
-        <ol className="steps">{t.map((x) => <li key={x.id} className={x.status}><strong>{x.title}</strong><span>{x.status === "hotovo" ? "Hotovo" : x.status === "volne" ? "Čeká" : "Pracujeme na tom"}</span></li>)}</ol>
+        <ol className="steps">{t.map((x) => <li key={x.id} className={x.status}><strong>{PLAIN_TASK[x.title] ?? x.title}</strong><span>{x.status === "hotovo" ? "Hotovo" : x.status === "volne" ? "Čeká" : "Pracujeme na tom"}</span></li>)}</ol>
       </Section>); })}
-    <Section title="Co vám můžeme nabídnout">
-      <div className="offer">{OFFER.map(([n, price, text]) => <div key={n}><h3>{n}</h3><p className="price">{price}</p><p>{text}</p>
-        <button className="btn primary" disabled={busy || wants(n)} onClick={() => want(n)}>{wants(n) ? "Zájem máme zapsaný" : "Mám zájem"}</button></div>)}</div>
-      <p className="meta">Ceny jsou bez DPH. Tlačítkem nic neobjednáváte, jen se vám ozveme. Že vás AI doporučí, poctivě zaručit nejde.</p>
-      <h3>Doplňky</h3><div className="extras">{EXTRA.map((s) => <button key={s} className="btn" disabled={busy || wants(s)} onClick={() => want(s)}>{s}{wants(s) ? " ✓" : ""}</button>)}</div>
-    </Section>
   </>;
 }
 
 export function ClientReports() {
   const { data } = useApp();
   const c = data.clients[0];
-  return <Section title="Měsíční reporty">{c && data.documents.some((d) => d.kind === "report") ? <Docs client={c.id} kind="report" />
-    : <p>Report z Google Analytics se tu objeví po prvním celém měsíci měření. Potřebujeme k tomu přístup ke čtení vašich dat. Pomůže vám s tím váš poradce ve zprávách.</p>}</Section>;
+  return <Section title="Kolik lidí k vám přišlo a co je zajímalo">{c && data.documents.some((d) => d.kind === "report") ? <Docs client={c.id} kind="report" />
+    : <p>Tady najdete každý měsíc přehled: kolik lidí na web přišlo, na co se dívali a kolik jich kliklo na telefon. První přijde po celém měsíci měření. Se zapnutím vám pomůže poradce ve zprávách.</p>}</Section>;
 }
 
 export function ClientChat() {

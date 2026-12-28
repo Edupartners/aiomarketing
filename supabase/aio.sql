@@ -320,13 +320,16 @@ begin
   values (p_client, auth.uid(), coalesce((select full_name from public.aio_profiles where user_id = auth.uid()), 'AIO marketing'), trim(p_body));
 end $$;
 
-create function public.aio_want(p_service text) returns void
+-- Klient si posuvníky vybere služby a odešle výběr najednou
+create function public.aio_set_wants(p_services text[]) returns void
 language plpgsql security definer set search_path = '' as $$
 declare c uuid;
 begin
   select id into c from public.aio_clients where user_id = auth.uid();
-  if c is null then raise exception 'Službu objednává přihlášený klient.'; end if;
-  insert into public.aio_interests (client_id, service) values (c, p_service) on conflict do nothing;
+  if c is null then raise exception 'Služby vybírá přihlášený klient.'; end if;
+  if cardinality(p_services) > 20 then raise exception 'Vybrali jste příliš mnoho služeb.'; end if;
+  delete from public.aio_interests where client_id = c and service <> all (p_services);
+  insert into public.aio_interests (client_id, service) select distinct c, x from unnest(p_services) x on conflict do nothing;
 end $$;
 
 -- Nová zakázka GEO Visible i s úkoly

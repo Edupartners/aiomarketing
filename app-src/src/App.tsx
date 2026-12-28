@@ -4,6 +4,7 @@ import { demoApi, setDemoWho, type DemoWho } from "./demo";
 import { AppCtx } from "./ui";
 import type { Data } from "./types";
 import { Login, NewPassword, Onboarding, cesky } from "./Auth";
+import { Overview } from "./Overview";
 import { Board, Leads, MyProfile, MyWork } from "./Graduate";
 import { ClientChat, ClientHome, ClientReports } from "./Client";
 import { Clients, Graduates, Projects } from "./Admin";
@@ -13,9 +14,9 @@ const api = DEMO ? demoApi : liveApi;
 
 type Tab = [string, string, () => JSX.Element];
 function tabs(d: Data): Tab[] {
-  if (d.admin) return [["absolventi", "Absolventi", Graduates], ["klienti", "Klienti", Clients], ["zakazky", "Zakázky", Projects], ["nastenka", "Nástěnka", Board]];
-  if (d.profile?.role === "klient") return [["prehled", "Přehled", ClientHome], ["reporty", "Reporty", ClientReports], ["zpravy", "Zprávy", ClientChat]];
-  return [["nastenka", "Nástěnka", Board], ["praxe", "Moje praxe", MyWork], ["firmy", "Firmy", Leads], ["profil", "Můj profil", MyProfile]];
+  if (d.admin) return [["prehled", "Přehled", Overview], ["absolventi", "Absolventi", Graduates], ["klienti", "Klienti", Clients], ["zakazky", "Zakázky", Projects], ["nastenka", "Nástěnka", Board]];
+  if (d.profile?.role === "klient") return [["prehled", "Přehled", ClientHome], ["navstevnost", "Návštěvnost", ClientReports], ["zpravy", "Zprávy", ClientChat]];
+  return [["prehled", "Přehled zakázek", Overview], ["nastenka", "Nástěnka", Board], ["praxe", "Moje praxe", MyWork], ["firmy", "Firmy", Leads], ["profil", "Můj profil", MyProfile]];
 }
 
 export function App() {

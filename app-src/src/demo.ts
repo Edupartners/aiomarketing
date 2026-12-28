@@ -20,19 +20,21 @@ const db = {
     person("petr", "Petr (ukázka)", { role: "klient", course: null, course_year: null, skill: null, hours_week: null }),
   ],
   clients: [
-    { id: "k1", user_id: "petr", company: "Truhlářství Ukázka", web: "truhlarstvi-ukazka.cz", contact_name: "Petr (ukázka)", email: "petr@ukazka.cz", phone: null, note: null, brought_by: "dana", created_at: ago(9) },
+    { id: "k1", user_id: "petr", company: "Pekařství Ukázka", web: "pekarstvi-ukazka.cz", contact_name: "Petr (ukázka)", email: "petr@ukazka.cz", phone: null, note: null, brought_by: "dana", created_at: ago(9) },
+    { id: "k3", user_id: null, company: "Truhlářství Ukázka", web: "truhlarstvi-ukazka.cz", contact_name: null, email: null, phone: null, note: null, brought_by: null, created_at: ago(4) },
     { id: "k2", user_id: null, company: "Kavárna Ukázka", web: null, contact_name: null, email: null, phone: null, note: "Volat dopoledne, mají zájem o audit.", brought_by: "dana", created_at: ago(1) },
   ] as Client[],
-  audits: [{ id: "a1", client_id: "k1", summary: "AI web najde, ale nepozná, co přesně nabízíte a kde působíte. Nejvíc pomůžou strukturovaná data a odpovědi na časté otázky.", created_at: ago(8), items: [
-    { title: "Dostupnost webu pro AI", status: "ok" as const, note: "Roboti AI mají na web přístup." },
-    { title: "Údaje o firmě", status: "pozor" as const, note: "Chybí otevírací doba a adresa dílny." },
-    { title: "Strukturovaná data", status: "chyba" as const, note: "Na webu žádná nejsou." },
-    { title: "Texty a odpovědi", status: "chyba" as const, note: "Web neodpovídá na otázky, které zákazníci pokládají." },
-    { title: "Zmínky mimo web", status: "pozor" as const, note: "Firemní profil na Googlu není vyplněný celý." }] }],
+  audits: [{ id: "a1", client_id: "k1", summary: "Umělá inteligence váš web najde, ale nepozná, co pečete a kdy máte otevřeno. Zákazníkovi vás proto nejspíš nenabídne.", created_at: ago(8), items: [
+    { title: "Dostupnost webu pro AI", status: "ok" as const, note: "Ano, web se dá přečíst." },
+    { title: "Údaje o firmě", status: "pozor" as const, note: "Adresu najde, otevírací dobu ne." },
+    { title: "Strukturovaná data", status: "chyba" as const, note: "Nepozná, že pečete i bezlepkový chleba a dorty na objednávku." },
+    { title: "Texty a odpovědi", status: "chyba" as const, note: "Lidé se ptají, jestli jde objednat předem. Na webu to není." },
+    { title: "Zmínky mimo web", status: "pozor" as const, note: "Profil na Googlu máte, chybí v něm fotky." }] }],
   documents: [
     { id: "d1", client_id: "k1", kind: "audit" as const, title: "Základní GEO audit", path: "", created_at: ago(8) },
     { id: "d2", client_id: "k1", kind: "report" as const, title: "Měsíční report, listopad 2026", path: "", created_at: ago(20) }],
-  projects: [{ id: "z1", client_id: "k1", name: "GEO Visible: Truhlářství Ukázka", price: 10000, people_pct: 70, ambassador: "cyril", status: "bezi", created_at: ago(6) }] as Project[],
+  projects: [{ id: "z1", client_id: "k1", name: "GEO Visible: Pekařství Ukázka", price: 10000, people_pct: 70, ambassador: "cyril", status: "bezi", created_at: ago(6) },
+    { id: "z2", client_id: "k3", name: "GEO Visible: Truhlářství Ukázka", price: 10000, people_pct: 70, ambassador: "dana", status: "bezi", created_at: ago(3) }] as Project[],
   tasks: [
     ["Podrobný audit", "Jak web a firmu vidí AI dnes. Projděte základní audit a doplňte, co chybí.", 3, "hotovo", "bara", 3],
     ["Technické opravy", "Aby se AI na web dostala a přečetla ho: robots.txt, sitemap, llms.txt, rychlost.", 3, "kontrola", "dana", null],
@@ -40,14 +42,20 @@ const db = {
     ["Texty pro AI", "Hlavní stránky a časté otázky tak, jak se zákazníci ptají. Nejvýš pět stránek.", 6, "volne", null, null],
     ["Kontrolní audit", "Srovnání před a po. Výsledek patří do portálu klienta.", 1, "volne", null, null],
     ["Vedení zakázky", "Kontrola výstupů a kontakt s klientem.", 4, "dela", "cyril", null],
-  ].map((t, i) => ({ id: "t" + i, project_id: "z1", title: t[0], description: t[1], estimate_h: t[2], status: t[3], assignee: t[4], approved_h: t[5], review_note: null, sort: i })) as Task[],
+    ["Podrobný audit", "Jak web a firmu vidí AI dnes. Projděte základní audit a doplňte, co chybí.", 3, "dela", "cyril", null],
+    ["Technické opravy", "Aby se AI na web dostala a přečetla ho: robots.txt, sitemap, llms.txt, rychlost.", 3, "volne", null, null],
+    ["Strukturovaná data", "Údaje o firmě, službách, otevírací době a kontaktech ve formátu schema.org.", 3, "volne", null, null],
+    ["Texty pro AI", "Hlavní stránky a časté otázky tak, jak se zákazníci ptají. Nejvýš pět stránek.", 6, "volne", null, null],
+    ["Kontrolní audit", "Srovnání před a po. Výsledek patří do portálu klienta.", 1, "volne", null, null],
+    ["Vedení zakázky", "Kontrola výstupů a kontakt s klientem.", 4, "dela", "dana", null],
+  ].map((t, i) => ({ id: "t" + i, project_id: i < 6 ? "z1" : "z2", title: t[0], description: t[1], estimate_h: t[2], status: t[3], assignee: t[4], approved_h: t[5], review_note: null, sort: i })) as Task[],
   time: [
     { id: "h1", task_id: "t0", user_id: "bara", hours: 3, note: null, created_at: ago(5) },
     { id: "h2", task_id: "t1", user_id: "dana", hours: 3.5, note: "robots.txt, sitemap a llms.txt", created_at: ago(2) },
     { id: "h3", task_id: "t5", user_id: "cyril", hours: 1.5, note: "Úvodní hovor", created_at: ago(4) }],
   messages: [
-    { id: "m1", client_id: "k1", author: "cyril", author_name: "Cyril (ukázka)", body: "Dobrý den, audit je hotový. Můžete mi poslat otevírací dobu dílny?", created_at: ago(3) },
-    { id: "m2", client_id: "k1", author: "petr", author_name: "Petr (ukázka)", body: "Dobrý den, po–pá 7–15 h.", created_at: ago(2) }],
+    { id: "m1", client_id: "k1", author: "cyril", author_name: "Cyril (ukázka)", body: "Dobrý den, audit je hotový. Můžete mi poslat otevírací dobu prodejny?", created_at: ago(3) },
+    { id: "m2", client_id: "k1", author: "petr", author_name: "Petr (ukázka)", body: "Dobrý den, po–pá 6–17 h, v sobotu do 11 h.", created_at: ago(2) }],
   interests: [{ id: "i1", client_id: "k1", service: "Měsíční péče a report", created_at: ago(1) }],
 };
 
@@ -64,7 +72,7 @@ export const demoApi: Api = {
       profiles: adm ? db.profiles : db.profiles.filter((p) => p.user_id === u),
       clients: db.clients.filter((c) => mine(c.id) || c.brought_by === u),
       audits: db.audits.filter((x) => mine(x.client_id)), documents: db.documents.filter((x) => mine(x.client_id)),
-      projects: db.projects.filter((p) => !kl || p.client_id === "k1"), tasks: db.tasks,
+      projects: db.projects.filter((p) => !kl || p.client_id === "k1"), tasks: db.tasks.filter((t) => !kl || t.project_id === "z1"),
       time: db.time.filter((t) => adm || t.user_id === u), messages: db.messages.filter((x) => mine(x.client_id)),
       interests: db.interests.filter((x) => mine(x.client_id)),
       team: Object.fromEntries(db.profiles.filter((p) => p.role === "absolvent" && p.status === "schvaleny").map((p) => [p.user_id, p.full_name])),
@@ -90,8 +98,9 @@ export const demoApi: Api = {
       t.status = a.p_ok ? "hotovo" : "dela"; t.approved_h = a.p_ok ? Number(a.p_hours) : null; t.review_note = (a.p_note as string) || null;
     } else if (fn === "aio_send") {
       db.messages.push({ id: id(), client_id: a.p_client as string, author: u, author_name: db.profiles.find((x) => x.user_id === u)?.full_name ?? "AIO marketing", body: a.p_body as string, created_at: new Date().toISOString() });
-    } else if (fn === "aio_want") {
-      if (!db.interests.some((i) => i.client_id === "k1" && i.service === a.p_service)) db.interests.push({ id: id(), client_id: "k1", service: a.p_service as string, created_at: new Date().toISOString() });
+    } else if (fn === "aio_set_wants") {
+      const want = a.p_services as string[];
+      db.interests = [...db.interests.filter((i) => i.client_id !== "k1"), ...want.map((service) => ({ id: id(), client_id: "k1", service, created_at: new Date().toISOString() }))];
     } else if (fn === "aio_add_lead") {
       db.clients.unshift({ web: null, contact_name: null, email: null, phone: null, note: null, ...(p as object), id: id(), user_id: null, brought_by: u, created_at: new Date().toISOString() } as Client);
     } else if (fn === "aio_update_profile") {
