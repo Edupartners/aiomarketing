@@ -50,7 +50,7 @@ export function ClientHome() {
   const again = (u: string) => run(async () => { const r = await api.audit(u); await api.call("aio_attach_audit", { p_run: r.id, p_client: null }); }, "Kontrola je hotová.");
   return <>
     {data.projects.map((p) => { const t = data.tasks.filter((x) => x.project_id === p.id), done = t.filter((x) => x.status === "hotovo").length; return (
-      <Section key={p.id} title={"Co pro vás děláme"} side={<p className="meta">Hotovo {done} z {t.length}</p>}>
+      <Section key={p.id} title={"Co pro vás děláme"} side={<p className="meta">{p.status === "bezi" && p.due_on && <>Předpokládané dokončení {den(p.due_on)} · </>}Hotovo {done} z {t.length}</p>}>
         <progress max={t.length} value={done}>{done} z {t.length}</progress>
         <details><summary>{SERVICES.find((s) => p.name.startsWith(s.name))?.want ?? p.name}</summary><ol className="steps">{t.map((x) => <li key={x.id} className={x.status}><span>{PLAIN_TASK[x.title] ?? x.title}</span><span className="state">{x.status === "hotovo" ? "Hotovo" : x.status === "volne" ? "Čeká" : "Pracujeme na tom"}</span></li>)}</ol></details>
       </Section>); })}
