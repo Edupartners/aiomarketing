@@ -19,7 +19,7 @@ export const Podminky = () => <Doc title="Obchodní podmínky pro firmy">
   <h2>9. Co neslibujeme</h2><p>Nezaručujeme, že vás umělá inteligence doporučí, konkrétní pozici ve vyhledávači, počet návštěv ani výši tržeb. O tom rozhodují jiné služby, na které nemáme vliv.</p>
   <h2>10. Odpovědnost</h2><p>Za provedení služby vám odpovídáme my, ne jednotliví absolventi. Celková náhrada škody je omezená cenou, kterou jste za danou službu zaplatili. Neodpovídáme za ušlý zisk. Omezení neplatí pro škodu způsobenou úmyslně nebo z hrubé nedbalosti ani tam, kde ho zákon nedovoluje.</p>
   <h2>11. Práva k výsledkům a mlčenlivost</h2><p>Po zaplacení můžete výsledky užívat bez omezení místa, času a způsobu a dál je upravovat. Vaše neveřejné informace nikomu nepředáme mimo lidi, kteří na zakázce pracují, a ti jsou vázáni mlčenlivostí. Zakázku ukážeme jako referenci nebo v portfoliu absolventa jen s vaším souhlasem.</p>
-  <h2>12. Ukončení a změny</h2><p>Měsíční péči se zaváděcí cenou sjednáváme na 12 měsíců, potom ji lze vypovědět s měsíční výpovědní dobou. Podmínky můžeme změnit, změnu oznámíme e-mailem aspoň 30 dní předem. Na už potvrzené zakázky se nová verze nevztahuje. Vztahy se řídí českým právem a spory rozhodují české soudy.</p>
+  <h2>12. Ukončení a změny</h2><p>Měsíční report je ke GEO Visible balíčku 6 měsíců zdarma. Placený report začne, jen když ho potvrdíte, a vypovědět ho můžete ke konci každého měsíce. Podmínky můžeme změnit, změnu oznámíme e-mailem aspoň 30 dní předem. Na už potvrzené zakázky se nová verze nevztahuje. Vztahy se řídí českým právem a spory rozhodují české soudy.</p>
 </Doc>;
 
 export const Soukromi = () => <Doc title="Ochrana osobních údajů a cookies">

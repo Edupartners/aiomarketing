@@ -66,7 +66,7 @@ const db = {
     { id: "m2", client_id: "k1", author: "petr", author_name: "Petr (ukázka)", body: "Dobrý den, po–pá 6–17 h, v sobotu do 11 h.", created_at: ago(2) }],
   checks: [{ id: "r1", url: "https://www.kavarna-ukazka.cz/", score: 38, created_at: ago(1) }],
   leads: [{ id: "l1", email: "jana@ukazka.cz", marketing: true, created_at: ago(1) }],
-  interests: [{ id: "i1", client_id: "k1", service: "Měsíční péče a report", created_at: ago(1) }],
+  interests: [{ id: "i1", client_id: "k1", service: "Měsíční report", created_at: ago(1) }],
 };
 
 const err = (m: string): never => { throw new Error(m); };
