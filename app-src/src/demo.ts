@@ -47,18 +47,20 @@ const db = {
     ["Strukturovaná data", "Údaje o firmě, službách, otevírací době a kontaktech ve formátu schema.org.", 3, "volne", null, null],
     ["Texty pro AI", "Hlavní stránky a časté otázky tak, jak se zákazníci ptají. Nejvýš pět stránek.", 6, "volne", null, null],
     ["Kontrolní audit", "Srovnání před a po. Výsledek patří do portálu klienta.", 1, "volne", null, null],
+    ["Konzultace s klientem", "Hodina měsíčně po dobu 3 měsíců: dotazy, vysvětlení výsledků a co dál.", 3, "volne", null, null],
     ["Vedení zakázky", "Kontrola výstupů a kontakt s klientem.", 4, "dela", "cyril", null],
     ["Podrobný audit", "Jak web a firmu vidí AI dnes. Projděte základní audit a doplňte, co chybí.", 3, "dela", "cyril", null],
     ["Technické opravy", "Aby se AI na web dostala a přečetla ho: robots.txt, sitemap, llms.txt, rychlost.", 3, "volne", null, null],
     ["Strukturovaná data", "Údaje o firmě, službách, otevírací době a kontaktech ve formátu schema.org.", 3, "volne", null, null],
     ["Texty pro AI", "Hlavní stránky a časté otázky tak, jak se zákazníci ptají. Nejvýš pět stránek.", 6, "volne", null, null],
     ["Kontrolní audit", "Srovnání před a po. Výsledek patří do portálu klienta.", 1, "volne", null, null],
+    ["Konzultace s klientem", "Hodina měsíčně po dobu 3 měsíců: dotazy, vysvětlení výsledků a co dál.", 3, "volne", null, null],
     ["Vedení zakázky", "Kontrola výstupů a kontakt s klientem.", 4, "dela", "dana", null],
-  ].map((t, i) => ({ id: "t" + i, project_id: i < 6 ? "z1" : "z2", title: t[0], description: t[1], estimate_h: t[2], status: t[3], assignee: t[4], approved_h: t[5], review_note: null, sort: i })) as Task[],
+  ].map((t, i) => ({ id: "t" + i, project_id: i < 7 ? "z1" : "z2", title: t[0], description: t[1], estimate_h: t[2], status: t[3], assignee: t[4], approved_h: t[5], review_note: null, sort: i })) as Task[],
   time: [
     { id: "h1", task_id: "t0", user_id: "bara", hours: 3, note: null, created_at: ago(5) },
     { id: "h2", task_id: "t1", user_id: "dana", hours: 3.5, note: "robots.txt, sitemap a llms.txt", created_at: ago(2) },
-    { id: "h3", task_id: "t5", user_id: "cyril", hours: 1.5, note: "Úvodní hovor", created_at: ago(4) }],
+    { id: "h3", task_id: "t6", user_id: "cyril", hours: 1.5, note: "Úvodní hovor", created_at: ago(4) }],
   messages: [
     { id: "m1", client_id: "k1", author: "cyril", author_name: "Cyril (ukázka)", body: "Dobrý den, audit je hotový. Můžete mi poslat otevírací dobu prodejny?", created_at: ago(3) },
     { id: "m2", client_id: "k1", author: "petr", author_name: "Petr (ukázka)", body: "Dobrý den, po–pá 6–17 h, v sobotu do 11 h.", created_at: ago(2) }],
@@ -122,7 +124,7 @@ export const demoApi: Api = {
       const z = id(), c = db.clients.find((x) => x.id === a.p_client)!, s = SERVICES.find((x) => x.name === a.p_service)!, amb = (a.p_ambassador as string) || null;
       db.projects.unshift({ id: z, client_id: c.id, name: `${s.name}: ${c.company}`, price: Number(a.p_price), people_pct: 70, ambassador: amb, status: "bezi", started_on: String(a.p_start), due_on: String(a.p_due), created_at: new Date().toISOString() });
       const add = (title: string, estimate_h: number, lead: boolean, description: string | null = null) => db.tasks.push({ id: id(), project_id: z, title, description, estimate_h, sort: n, status: lead && amb ? "dela" : "volne", assignee: lead ? amb : null, approved_h: null, review_note: null });
-      if (s.name === "GEO Visible balíček") db.tasks.slice(0, 6).forEach((x) => add(x.title, x.estimate_h, x.title === "Vedení zakázky", x.description));
+      if (s.name === "GEO Visible balíček") db.tasks.slice(0, 7).forEach((x) => add(x.title, x.estimate_h, x.title === "Vedení zakázky", x.description));
       else { add("Příprava", 1, false); add("Provedení", 2, false); add("Vedení zakázky", 1, true); }
       db.interests = db.interests.filter((x) => !(x.client_id === c.id && x.service === s.name));
     }

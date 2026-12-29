@@ -21,5 +21,5 @@ export const GOALS: { label: string; pick: string[] }[] = [
 
 export const PLAIN_TASK: Record<string, string> = {
   "Podrobný audit": "Zjistíme, co o vás AI dnes ví", "Technické opravy": "Opravíme, co AI brání web přečíst", "Strukturovaná data": "Doplníme údaje o firmě, kterým AI rozumí",
-  "Texty pro AI": "Napíšeme odpovědi na otázky zákazníků", "Kontrolní audit": "Ukážeme vám rozdíl před a po", "Vedení zakázky": "Váš poradce hlídá, aby vše sedělo", "Technická kontrola": "Zkontrolujeme rychlost a mobil",
+  "Texty pro AI": "Napíšeme odpovědi na otázky zákazníků", "Kontrolní audit": "Ukážeme vám rozdíl před a po", "Konzultace s klientem": "Hodinu měsíčně máte svého specialistu, 3 měsíce", "Vedení zakázky": "Váš poradce hlídá, aby vše sedělo", "Technická kontrola": "Zkontrolujeme rychlost a mobil",
 };
