@@ -19,7 +19,7 @@ const Note = ({ m }: { m: Msg }) => m && <p role={m.bad ? "alert" : "status"} cl
 
 export function Register({ firm, saved, demo }: { firm: boolean; saved?: Saved | null; demo?: boolean }) {
   const [msg, setMsg] = useState<Msg>(null), [busy, setBusy] = useState(false), [sent, setSent] = useState(false);
-  if (sent) return <div className="note"><strong>Podívejte se do e-mailu</strong><br />Poslali jsme vám odkaz k potvrzení. Potom se tady <a href="#prihlaseni">přihlaste</a>. Pokud už u nás nebo na micek.academy účet máte, e-mail nepřijde a stačí se přihlásit.</div>;
+  if (sent) return <div className="note"><strong>Podívejte se do e-mailu</strong><br />Poslali jsme vám odkaz k potvrzení. Otevřít ho můžete i na mobilu. Potom se <a href="#prihlaseni">přihlaste</a>. Pokud už u nás nebo na micek.academy účet máte, e-mail nepřijde a stačí se přihlásit.</div>;
   return <form onSubmit={async (e) => {
     const f = read(e);
     if (demo) return setMsg({ bad: false, text: "V ukázce se účet nezakládá. Nahoře přepněte na „Klient“ a uvidíte, co následuje." });
@@ -35,8 +35,8 @@ export function Register({ firm, saved, demo }: { firm: boolean; saved?: Saved |
     <p className="meta">Už účet máte? <a href="#prihlaseni">Přihlaste se</a>.</p></form>;
 }
 
-export function Login() {
-  const [lost, setLost] = useState(false), [msg, setMsg] = useState<Msg>(null), [busy, setBusy] = useState(false);
+export function Login({ from }: { from: string }) {
+  const [lost, setLost] = useState(false), [msg, setMsg] = useState<Msg>(from === "bad" ? { bad: true, text: "Odkaz z e-mailu už neplatí, nebo jste ho použili. Zkuste se přihlásit. Když to nepůjde, klikněte na Zapomenuté heslo." } : null), [busy, setBusy] = useState(false);
   const form = <form onSubmit={async (e) => {
       const f = read(e), email = String(f.email); setBusy(true); setMsg(null);
       const { error } = lost ? await sb.auth.resetPasswordForEmail(email, { redirectTo: back() }) : await sb.auth.signInWithPassword({ email, password: String(f.password) });
@@ -47,9 +47,10 @@ export function Login() {
       <Note m={msg} /><button className="btn primary wide" disabled={busy}>{lost ? "Poslat odkaz" : "Přihlásit se"}</button>
       <button type="button" className="link" onClick={() => { setLost(!lost); setMsg(null); }}>{lost ? "Zpět na přihlášení" : "Zapomenuté heslo"}</button></form>;
   if (lost) return <main className="gate"><h1>Zapomenuté heslo</h1>{form}</main>;
+  if (from === "ok") return <main className="gate"><h1>E-mail je ověřený</h1><p>Teď se přihlaste e-mailem a heslem, které jste si zvolili při registraci.</p>{form}<p className="meta">Měníte zapomenuté heslo? Otevřete odkaz v prohlížeči, ve kterém jste o něj požádali.</p></main>;
   return <main className="entry"><section><h1>Registrace</h1><p className="meta">Jsem tu poprvé. Účet je zdarma.</p>
       <div className="choices"><a href="#registrace-firma">Jsem firma / podnikatel<small>Chci, aby mě zákazníci našli</small></a><a href="#registrace">Jsem specialista Edu Partners<small>Mám certifikát z kurzu a chci praxi na skutečných zakázkách</small></a></div></section>
-    <section><h2>Přihlášení</h2><p className="meta">Už účet mám. Platí i účet z micek.academy.</p>{form}</section></main>;
+    <section><h2>Přihlášení</h2><p className="meta">Už účet mám. Platí i účet z micek.academy.</p>{form}<p className="meta"><a href="#kontrola">Chci jen zkontrolovat web</a></p></section></main>;
 }
 
 export const RegisterPage = ({ firm, demo }: { firm: boolean; demo: boolean }) => <main className="gate"><h1>{firm ? "Účet pro firmu nebo podnikatele" : "Získejte praxi na skutečných zakázkách"}</h1><p>{firm ? "Založíte ho za minutu a zdarma." : "Pro absolventy kurzů Edu Partners. Berete si úkoly, které vám sednou, zkušenější kolega vám dá zpětnou vazbu a odměna se dělí podle hodin."}</p><Register firm={firm} demo={demo} /></main>;
