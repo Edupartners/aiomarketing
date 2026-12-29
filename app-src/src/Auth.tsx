@@ -49,7 +49,7 @@ export function Login() {
     <p className="switch"><button className="link" onClick={() => { setLost(!lost); setMsg(null); }}>{lost ? "Zpět na přihlášení" : "Zapomenuté heslo"}</button><a className="link" href="#">Jsem firma, chci kontrolu webu</a><a className="link" href="#registrace">Jsem absolvent, chci se zapojit</a></p></main>;
 }
 
-export const RegisterPage = ({ firm, demo }: { firm: boolean; demo: boolean }) => <main className="gate"><h1>{firm ? "Účet pro firmu" : "Získejte praxi na skutečných zakázkách"}</h1><p>{firm ? "Založíte ho za minutu a zdarma." : "Pro absolventy kurzů Edu Partners. Berete si úkoly, které vám sednou, zkušenější kolega vám dá zpětnou vazbu a odměna se dělí podle hodin."}</p><Register firm={firm} demo={demo} /></main>;
+export const RegisterPage = ({ firm, demo }: { firm: boolean; demo: boolean }) => <main className="gate"><h1>{firm ? "Účet pro firmu" : "Získejte praxi na skutečných zakázkách"}</h1><p>{firm ? "Založíte ho za minutu a zdarma." : "Pro absolventy s osvědčením Specialista internetového obchodu. Berete si úkoly, které vám sednou, zkušenější kolega vám dá zpětnou vazbu a odměna se dělí podle hodin."}</p><Register firm={firm} demo={demo} /></main>;
 
 export function NewPassword({ done }: { done: () => void }) {
   const [msg, setMsg] = useState<Msg>(null);
@@ -80,6 +80,7 @@ export function Onboarding() {
       <Field label="Jméno a příjmení"><input name="full_name" required minLength={2} maxLength={120} autoComplete="name" /></Field>
       <Field label="Telefon" hint={firm ? "Nepovinné. Zavoláme, jen když si něco vyberete." : undefined}><input name="phone" type="tel" maxLength={40} required={!firm} autoComplete="tel" /></Field>
       {firm ? <Field label="Web" hint="Pokud žádný nemáte, nechte prázdné."><input name="web" maxLength={300} defaultValue={web} /></Field> : <ProfileFields />}
+      {!firm && <label className="check"><input type="checkbox" name="certificate" required /><span>Mám osvědčení Specialista internetového obchodu (66-043-N). Na požádání ho doložím.</span></label>}
       <label className="check"><input type="checkbox" name="consent" required /><span>{firm ? <>Jednám za firmu nebo jako podnikatel a souhlasím s <a href="#podminky" target="_blank">obchodními podmínkami</a>. Vím, že na zakázkách pracují absolventi, kteří získávají praxi.</> : <>Údaje klientů a jejich přístupy nikomu nepředám a použiju je jen pro práci na zakázce.</>}</span></label>
       <p className="meta">Jak s údaji zacházíme, najdete v <a href="#soukromi" target="_blank">ochraně osobních údajů</a>.</p>
       <button className="btn primary wide" disabled={busy}>{firm ? "Ukázat celý výsledek" : "Chci se zapojit"}</button></form>

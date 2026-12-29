@@ -105,6 +105,13 @@ h2 { font-size: clamp(32px, 4.2vw, 52px); line-height: 1.08; max-width: 18em; }
 .honest strong { font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--marker); display: block; margin-bottom: 6px; }
 .honest p { margin: 0; }
 
+.people { margin-bottom: clamp(36px, 5vw, 56px); }
+.areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
+.areas > div { padding: 24px 28px 26px 0; border-bottom: 1px solid var(--line); }
+.areas h3 { font-size: 21px; margin-bottom: 10px; }
+.areas ul { margin: 0; padding-left: 1.1em; color: var(--ink-2); }
+.areas li { margin-bottom: 5px; }
+
 /* AI file section */
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(32px, 5vw, 64px); align-items: start; }
 .code { margin: 0; background: var(--ink); color: var(--on-dark); font: 400 13.5px/1.7 var(--mono); padding: 22px 24px; white-space: pre-wrap; overflow-wrap: anywhere; border-left: 6px solid var(--marker); }
@@ -212,6 +219,8 @@ h2 { font-size: clamp(32px, 4.2vw, 52px); line-height: 1.08; max-width: 18em; }
 @media (max-width: 760px) {
   body { font-size: 16px; }
   .split, .report-grid, .case, .plans, .about, .contact-grid { grid-template-columns: minmax(0, 1fr); }
+  .areas { grid-template-columns: minmax(0, 1fr); }
+  .areas > div { padding: 18px 0; }
   .check div { flex-direction: column; gap: 10px; }
   .check input { border-right: 2px solid var(--ink); }
   .facts .wrap { grid-template-columns: 1fr; }

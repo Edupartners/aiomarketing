@@ -1,6 +1,6 @@
 # AIOMARKETING.cz
 
-> Upravuje weby malých firem, ordinací a služeb v České republice tak, aby jim rozuměl Google i AI asistenti. Základní kontrola webu je zdarma na https://aiomarketing.cz/app/. Na zakázkách pracují absolventi kurzů Edu Partners, výstupy kontroluje zkušenější kolega.
+> Upravuje weby malých firem, ordinací a služeb v České republice tak, aby jim rozuměl Google i AI asistenti. Základní kontrola webu je zdarma na https://aiomarketing.cz/app/. Je to komunita specialistů na e-commerce a GEO, všichni mají osvědčení profesní kvalifikace Specialista internetového obchodu (66-043-N). Výstupy kontroluje zkušenější kolega.
 
 Služba společnosti Edu partners s.r.o., Raisova 889/5, 709 00 Ostrava, IČO 28660757, DIČ CZ28660757, zapsaná u Krajského soudu v Ostravě, oddíl C, vložka 37617 (vzdělávací firma založená v roce 2011). Aktualizováno 2026-12-29.
 
@@ -15,6 +15,14 @@ Služba společnosti Edu partners s.r.o., Raisova 889/5, 709 00 Ostrava, IČO 28
 - Měsíční péče, report a až 30 minut úprav webu: 399 Kč měsíčně (zaváděcí cena pro prvních 10 klientů na 12 měsíců, poté 1 400 Kč měsíčně, minimální doba 12 měsíců)
 - Jednoduchý web: od 14 900 Kč jednorázově
 - Doplňky: Google Analytics 2 500 Kč, SEO od 7 500 Kč, profil na sociální síti 1 500 Kč, texty a grafika 500 Kč za hodinu
+
+## Další služby (cena podle rozsahu)
+- Web a e-shop: Jednoduché weby ve WordPressu, E-shop na Shoptetu nebo Shopify, od založení po spuštění, Úpravy šablon a vzhledu, Doména, hosting a zabezpečení webu
+- Aby vás lidé našli: Google i umělá inteligence (SEO a GEO), Reklama v Googlu a Seznamu, Sociální sítě, newslettery a SMS, Srovnávače zboží a partnerský prodej
+- Čísla, kterým rozumíte: Měření návštěv a kliknutí na telefon, Přehled, odkud zákazníci přicházejí, Měsíční report v běžné řeči
+- Obsah: Texty a popisy produktů, Bannery a grafika, Firemní profily na sítích
+- Provoz e-shopu: Objednávky, platby a doprava, Produkty, ceny a sklad, Odpovědi zákazníkům a reklamace, Pomoc na dálku pár hodin měsíčně
+- Rozjezd a pravidla: Plán projektu a výpočet, kdy se vrátí, Srovnání cen s konkurencí, Podklady k obchodním podmínkám a GDPR, Automatizace a nástroje AI ve firmě
 
 ## Podmínky
 - Web i doména patří klientovi jako objednateli.
