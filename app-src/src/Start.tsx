@@ -26,10 +26,17 @@ export function Findings({ items }: { items: Audit["items"] }) {
   return <ul className="finds">{[...items].sort((a, b) => rank[a.status] - rank[b.status]).map((i) => <li key={i.key}><span className={"dot " + i.status}>{WORD[i.status]}</span><div><strong>{i.title}</strong><p>{i.note}</p></div></li>)}</ul>;
 }
 
+/** Adresa zadaná už na úvodní stránce (/app/?web=…). Po přečtení z adresního řádku zmizí. */
+const fromHome = (() => {
+  const q = new URLSearchParams(location.search), web = q.get("web")?.trim().slice(0, 300) ?? "";
+  if (q.has("web")) { q.delete("web"); history.replaceState(null, "", location.pathname + (q.size ? "?" + q : "") + location.hash); if (web) clearSaved(); }
+  return web;
+})();
+
 /** Vstup pro firmy: dvě otázky, výsledek hned, registrace až potom. */
 export function Start({ api, demo }: { api: Api; demo: boolean }) {
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(() => (loadSaved() ? 4 : 1));
-  const [url, setUrl] = useState(""), [got, setGot] = useState<Saved | null>(loadSaved), [err, setErr] = useState("");
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(() => (loadSaved() ? 4 : fromHome ? 2 : 1));
+  const [url, setUrl] = useState(fromHome), [got, setGot] = useState<Saved | null>(loadSaved), [err, setErr] = useState("");
   useEffect(() => { document.title = "Kontrola webu zdarma | AIOMARKETING.cz"; }, []);
   const ask = async (goal: string) => {
     setStep(3); setErr("");
