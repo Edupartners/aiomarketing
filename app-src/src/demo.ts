@@ -10,7 +10,7 @@ const now = Date.now();
 const ago = (d: number) => new Date(now - d * 864e5).toISOString();
 let n = 100;
 const id = () => "x" + n++;
-const person = (user_id: string, full_name: string, x: Partial<Profile>): Profile => ({ user_id, full_name, role: "absolvent", status: "schvaleny", email: `${user_id}@ukazka.cz`, phone: null, course: "Specialista internetového obchodu", course_year: 2026, skill: "Texty", hours_week: 5, wants_calls: false, portfolio_url: null, public_profile: false, created_at: ago(5), ...x });
+const person = (user_id: string, full_name: string, x: Partial<Profile>): Profile => ({ user_id, full_name, role: "absolvent", status: "schvaleny", email: `${user_id}@ukazka.cz`, phone: null, course: "Specialista internetového obchodu", course_year: 2026, skill: "Texty", hours_week: 5, wants_calls: false, portfolio_url: null, public_profile: false, photo: null, created_at: ago(5), ...x });
 
 const ITEMS: AuditItem[] = [
   { key: "pristup", status: "ok", title: "Dostane se umělá inteligence na váš web?", note: "Ano, nic jí v tom nebrání." },

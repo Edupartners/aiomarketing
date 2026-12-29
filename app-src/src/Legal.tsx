@@ -27,9 +27,9 @@ export const Soukromi = () => <Doc title="Ochrana osobních údajů a cookies">
   <h2>Kdo za údaje odpovídá</h2><p>Správcem je <Kdo />. Ve věcech osobních údajů pište na <Mail />.</p>
   <h2>Co zpracováváme a proč</h2><div className="scroll"><table><thead><tr><th>Kdo a co</th><th>Proč</th><th>Právní důvod</th><th>Jak dlouho</th></tr></thead><tbody>
     <tr><td><strong>Firmy:</strong> jméno, e-mail, telefon, firma, web, výsledky kontrol, zprávy, výběr služeb</td><td>Účet, nabídka, zakázka</td><td>Smlouva a jednání o ní</td><td>Po dobu účtu a 3 roky potom</td></tr>
-    <tr><td><strong>Absolventi:</strong> jméno, e-mail, telefon, kurz, dovednosti, časové možnosti, odkaz na práci, úkoly a hodiny</td><td>Zapojení do zakázek, rozdělení odměny, potvrzení o praxi</td><td>Smlouva a jednání o ní</td><td>Po dobu účtu a 3 roky potom</td></tr>
+    <tr><td><strong>Absolventi:</strong> jméno, e-mail, telefon, kurz, dovednosti, časové možnosti, odkaz na práci, nepovinná fotka, úkoly a hodiny</td><td>Zapojení do zakázek, rozdělení odměny, potvrzení o praxi</td><td>Smlouva a jednání o ní</td><td>Po dobu účtu a 3 roky potom</td></tr>
     <tr><td><strong>Firmy, které zapsal konzultant:</strong> kontakt na firmu a poznámka</td><td>Oslovení firmy s nabídkou</td><td>Oprávněný zájem</td><td>1 rok, když nevznikne spolupráce</td></tr>
-    <tr><td><strong>Absolventi na stránce Lidé:</strong> jméno, kurz, zaměření a odkaz na práci</td><td>Představení komunity na webu</td><td>Souhlas, vypnete ho v profilu</td><td>Do odvolání souhlasu</td></tr>
+    <tr><td><strong>Absolventi na stránce Lidé:</strong> fotka, jméno, kurz, zaměření a odkaz na práci</td><td>Představení komunity na webu</td><td>Souhlas, vypnete ho v profilu</td><td>Do odvolání souhlasu</td></tr>
     <tr><td><strong>Přehled služeb ke stažení:</strong> e-mail</td><td>Vědět, koho služby zajímají. Novinky posíláme jen se zaškrtnutým souhlasem.</td><td>Oprávněný zájem, u novinek souhlas</td><td>Nejdéle 1 rok</td></tr>
     <tr><td><strong>Faktury</strong></td><td>Účetnictví a daně</td><td>Zákonná povinnost</td><td>10 let</td></tr>
     <tr><td><strong>Kontrola webu bez účtu:</strong> adresa webu, výsledek, otisk IP adresy</td><td>Ukázání výsledku, ochrana před zneužitím</td><td>Oprávněný zájem</td><td>30 dní</td></tr>

@@ -1,5 +1,5 @@
 export type Role = "absolvent" | "klient";
-export interface Profile { user_id: string; role: Role; status: "ceka" | "schvaleny" | "pozastaveny"; full_name: string; email: string; phone: string | null; course: string | null; course_year: number | null; skill: string | null; hours_week: number | null; wants_calls: boolean; portfolio_url: string | null; public_profile: boolean; created_at: string }
+export interface Profile { user_id: string; role: Role; status: "ceka" | "schvaleny" | "pozastaveny"; full_name: string; email: string; phone: string | null; course: string | null; course_year: number | null; skill: string | null; hours_week: number | null; wants_calls: boolean; portfolio_url: string | null; public_profile: boolean; photo: string | null; created_at: string }
 export interface Client { id: string; user_id: string | null; company: string; web: string | null; contact_name: string | null; email: string | null; phone: string | null; note: string | null; goal: string | null; brought_by: string | null; created_at: string }
 export type Light = "ok" | "pozor" | "chyba";
 export interface AuditItem { key: string; title: string; status: Light; note: string }
