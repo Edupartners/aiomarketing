@@ -66,19 +66,24 @@ export function MyWork() {
   </>;
 }
 
+export function AddFirm() {
+  const { api, run, busy } = useApp();
+  return <Reveal primary label="Zapsat firmu">{(close) => <form onSubmit={async (e) => { const p = read(e); if (await run(() => api.call("aio_add_lead", { p }), "Firma je zapsaná.")) close(); }}>
+        <div className="two"><Field label="Firma"><input name="company" required minLength={2} maxLength={160} /></Field><Field label="Web"><input name="web" maxLength={300} /></Field>
+          <Field label="Kontaktní osoba"><input name="contact_name" maxLength={120} /></Field><Field label="E-mail" hint="Podle něj se firma spojí s účtem, až se zaregistruje."><input name="email" type="email" maxLength={200} /></Field><Field label="Telefon"><input name="phone" type="tel" maxLength={40} /></Field></div>
+        <Field label="Co firma potřebuje"><textarea name="note" rows={3} maxLength={2000} /></Field>
+        <button className="btn primary" disabled={busy}>Uložit firmu</button></form>}</Reveal>;
+}
+
 export function Leads() {
-  const { data, api, run, busy } = useApp();
+  const { data } = useApp();
   const mine = data.clients.filter((c) => c.brought_by === data.uid);
   const led = data.projects.filter((p) => p.ambassador === data.uid);
   return <>
     {led.map((p) => <Section key={p.id} title={"Zprávy s klientem: " + (data.clients.find((c) => c.id === p.client_id)?.company ?? "")}><Chat client={p.client_id} /></Section>)}
     <Section title="Firmy, které jste přivedli">
       <p>Nabídněte firmě základní GEO audit zdarma. Zapište ji sem ještě před hovorem, ať ji neoslovuje víc lidí najednou.</p>
-      <Reveal primary label="Zapsat firmu">{(close) => <form onSubmit={async (e) => { const p = read(e); if (await run(() => api.call("aio_add_lead", { p }), "Firma je zapsaná.")) close(); }}>
-        <div className="two"><Field label="Firma"><input name="company" required minLength={2} maxLength={160} /></Field><Field label="Web"><input name="web" maxLength={300} /></Field>
-          <Field label="Kontaktní osoba"><input name="contact_name" maxLength={120} /></Field><Field label="E-mail" hint="Podle něj se firma spojí s účtem, až se zaregistruje."><input name="email" type="email" maxLength={200} /></Field><Field label="Telefon"><input name="phone" type="tel" maxLength={40} /></Field></div>
-        <Field label="Co firma potřebuje"><textarea name="note" rows={3} maxLength={2000} /></Field>
-        <button className="btn primary" disabled={busy}>Uložit firmu</button></form>}</Reveal>
+      <AddFirm />
       {mine.length ? <table><thead><tr><th>Firma</th><th>Web</th><th>Stav</th></tr></thead><tbody>{mine.map((c) => <tr key={c.id}><td>{c.company}</td><td>{c.web}</td><td>{data.projects.some((p) => p.client_id === c.id) ? "Má zakázku" : c.user_id ? "Zaregistrovaná" : "Zapsaná"}</td></tr>)}</tbody></table> : <Empty>Zatím jste nezapsali žádnou firmu.</Empty>}
     </Section>
   </>;

@@ -11,13 +11,14 @@ import { Overview } from "./Overview";
 import { Leads, MyProfile, MyWork } from "./Graduate";
 import { ClientChat, ClientHome, ClientReports } from "./Client";
 import { Clients, Graduates, Projects } from "./Admin";
+import { AdminHome, Inbox, Money, Visitors, unanswered } from "./Dashboard";
 
 const DEMO = import.meta.env.MODE === "ukazka";
 const api = DEMO ? demoApi : liveApi;
 
 type Tab = [string, string, (p: { id?: string }) => JSX.Element, number?];
 function tabs(d: Data): Tab[] {
-  if (d.admin) return [["prehled", "Přehled", Overview], ["klienti", "Klienti", Clients, new Set(d.interests.map((i) => i.client_id)).size], ["zakazky", "Zakázky", Projects, d.tasks.filter((t) => t.status === "kontrola").length], ["absolventi", "Absolventi", Graduates, d.profiles.filter((p) => p.role === "absolvent" && p.status === "ceka").length]];
+  if (d.admin) return [["prehled", "Přehled", AdminHome], ["klienti", "Klienti", Clients, new Set(d.interests.map((i) => i.client_id)).size], ["zakazky", "Zakázky", Projects, d.tasks.filter((t) => t.status === "kontrola").length], ["specialiste", "Specialisté", Graduates, d.profiles.filter((p) => p.role === "absolvent" && p.status === "ceka").length], ["zpravy", "Zprávy", Inbox, unanswered(d).length], ["penize", "Peníze", Money], ["zajemci", "Zájemci", Visitors]];
   if (d.profile?.role === "klient") return [["prehled", "Přehled", ClientHome], ["navstevnost", "Návštěvnost", ClientReports], ["zpravy", "Zprávy", ClientChat]];
   return [["prehled", "Zakázky", Overview], ["prace", "Moje práce", MyWork], ["firmy", "Firmy", Leads], ["profil", "Profil", MyProfile]];
 }

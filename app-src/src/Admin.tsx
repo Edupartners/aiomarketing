@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Empty, Field, Reveal, Section, den, hod, href, kc, read, useApp } from "./ui";
 import type { Client, Data, Profile } from "./types";
 import { Chat, Docs } from "./Client";
-import { Shares, TaskCard } from "./Graduate";
+import { AddFirm, Shares, TaskCard } from "./Graduate";
 import { SKILLS } from "./Auth";
 import { Barometer, Findings, History } from "./Start";
 import { SERVICES } from "./services";
@@ -14,7 +14,7 @@ export function Graduates() {
   const [skill, setSkill] = useState(""), [st, setSt] = useState("");
   const all = data.profiles.filter((p) => p.role === "absolvent"), list = all.filter((p) => (!skill || p.skill === skill) && (!st || p.status === st)).sort((a, b) => Number(b.status === "ceka") - Number(a.status === "ceka"));
   const count = (u: string) => new Set(data.tasks.filter((t) => t.assignee === u).map((t) => t.project_id)).size;
-  return <Section title="Absolventi" side={<div className="filters"><select aria-label="Dovednost" value={skill} onChange={(e) => setSkill(e.target.value)}><option value="">Všechny dovednosti</option>{SKILLS.map((s) => <option key={s}>{s}</option>)}</select>
+  return <Section title="Specialisté" side={<div className="filters"><select aria-label="Dovednost" value={skill} onChange={(e) => setSkill(e.target.value)}><option value="">Všechny dovednosti</option>{SKILLS.map((s) => <option key={s}>{s}</option>)}</select>
     <select aria-label="Stav" value={st} onChange={(e) => setSt(e.target.value)}><option value="">Všechny stavy</option>{Object.entries(ST).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>}>
     {list.length ? <div className="scroll"><table><thead><tr><th>Jméno</th><th>Kurz</th><th>Umí nejlépe</th><th className="r">Týdně</th><th className="r">Zakázky</th><th>Stav</th><th></th></tr></thead><tbody>{list.map((p) => <tr key={p.user_id}>
       <td><strong>{p.full_name}</strong><small><a href={"mailto:" + p.email}>{p.email}</a>{p.phone && <> · {p.phone}</>}</small></td><td>{p.course} {p.course_year}</td>
@@ -34,23 +34,17 @@ export function stage(d: Data, c: Client): [string, string] {
   return ["novy", "Nový"];
 }
 
-/** Kdo si z úvodní stránky stáhl přehled služeb. Psát jde jen těm se souhlasem. */
-function Leads() {
-  const { data } = useApp();
-  if (!data.leads.length) return null;
-  return <Section title="Stáhli si přehled služeb"><table><thead><tr><th>E-mail</th><th>Novinky</th><th>Kdy</th></tr></thead><tbody>{data.leads.map((l) => <tr key={l.id}><td>{l.email}</td><td>{l.marketing ? "Souhlasí" : "Nepsat"}</td><td>{den(l.created_at)}</td></tr>)}</tbody></table></Section>;
-}
-
 export function Clients({ id }: { id?: string }) {
   const { data } = useApp();
   const [q, setQ] = useState("");
   const one = data.clients.find((c) => c.id === id);
   if (one) return <ClientDetail key={one.id} c={one} />;
   const list = data.clients.filter((c) => (c.company + " " + (c.web ?? "") + " " + (c.contact_name ?? "")).toLowerCase().includes(q.toLowerCase()));
-  return <><Section title="Klienti" side={<input className="search" type="search" aria-label="Hledat klienta" placeholder="Hledat" value={q} onChange={(e) => setQ(e.target.value)} />}>
+  return <Section title="Klienti" side={<input className="search" type="search" aria-label="Hledat klienta" placeholder="Hledat" value={q} onChange={(e) => setQ(e.target.value)} />}>
+    <AddFirm />
     {list.length ? <div className="scroll"><table className="rows"><thead><tr><th>Firma</th><th>Fáze</th><th className="r">Barometr</th><th>Chce</th><th>Od</th></tr></thead><tbody>{list.map((c) => { const [k, l] = stage(data, c), a = data.audits.find((x) => x.client_id === c.id), w = data.interests.filter((i) => i.client_id === c.id); return <tr key={c.id} onClick={() => { location.hash = "klienti/" + c.id; }}>
       <td><a href={"#klienti/" + c.id}><strong>{c.company}</strong></a><small>{c.contact_name ?? c.web ?? "bez kontaktu"}</small></td><td><span className={"tag " + k}>{l}</span></td><td className="r">{a ? a.score + " %" : "–"}</td><td>{w.length ? w[0].service + (w.length > 1 ? ` a další (${w.length - 1})` : "") : "–"}</td><td>{den(c.created_at)}</td></tr>; })}</tbody></table></div>
-      : <Empty>{data.clients.length ? "Nic takového tu není." : "Zatím žádná firma. Přibude registrací, nebo ji zapíše konzultant."}</Empty>}</Section><Leads /></>;
+      : <Empty>{data.clients.length ? "Nic takového tu není." : "Zatím žádná firma. Přibude registrací, nebo ji zapíšete tady."}</Empty>}</Section>;
 }
 
 function ClientDetail({ c }: { c: Client }) {

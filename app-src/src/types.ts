@@ -13,8 +13,9 @@ export interface TimeEntry { id: string; task_id: string; user_id: string | null
 export interface Message { id: string; client_id: string; author: string | null; author_name: string; body: string; created_at: string }
 export interface Interest { id: string; client_id: string; service: string; created_at: string }
 export interface Lead { id: string; email: string; marketing: boolean; created_at: string }
+export interface Check { id: string; url: string; score: number; created_at: string }
 export interface Share { user_id: string | null; full_name: string; hours: number; amount: number }
-export interface Data { uid: string; email: string; admin: boolean; meta: { role?: Role; audit?: string; web?: string; goal?: string }; profile: Profile | null; profiles: Profile[]; clients: Client[]; audits: Audit[]; documents: Doc[]; projects: Project[]; tasks: Task[]; time: TimeEntry[]; messages: Message[]; interests: Interest[]; leads: Lead[]; team: Record<string, string> }
+export interface Data { uid: string; email: string; admin: boolean; meta: { role?: Role; audit?: string; web?: string; goal?: string }; profile: Profile | null; profiles: Profile[]; clients: Client[]; audits: Audit[]; documents: Doc[]; projects: Project[]; tasks: Task[]; time: TimeEntry[]; messages: Message[]; interests: Interest[]; leads: Lead[]; checks: Check[]; team: Record<string, string> }
 export type Form = Record<string, string | number | boolean | null>;
 export interface Api {
   load(): Promise<Data | null>;
