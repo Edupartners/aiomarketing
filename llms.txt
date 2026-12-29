@@ -30,11 +30,14 @@ Služba společnosti Edu partners s.r.o., Raisova 889/5, 709 00 Ostrava, IČO 28
 - Obchodní podmínky: https://aiomarketing.cz/app/#podminky
 
 ## Reference
-- [ORTOCENTRUM®](https://www.ortocentrumov.cz/): síť ortopedických ambulancí v Ostravě a okolí, 4 weby, strukturovaná data, llms.txt, měření a automatický měsíční report
+- [ORTOCENTRUM®](https://www.ortocentrumov.cz/): síť ortopedických ambulancí v Ostravě a okolí, 4 weby, strukturovaná data, llms.txt, měření a automatický měsíční report. Případová studie: https://aiomarketing.cz/pripadove-studie/
 - [michalmicek.cz](https://michalmicek.cz/): web zakladatele, strukturovaná data, llms.txt, záznam ve Wikidata
 
 ## Co služba neslibuje
 - Nezaručuje, že firmu doporučí ChatGPT nebo jiný AI asistent. Zajišťuje úplné a pravdivé informace a měření.
+
+## Lidé
+- Absolventi kurzů Edu Partners a lektoři z praxe: https://aiomarketing.cz/lide/
 
 ## Kontakt
 - Michal Míček, zakladatel

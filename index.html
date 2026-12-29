@@ -19,7 +19,7 @@
 <link rel="alternate" type="text/plain" href="/llms.txt" title="Informace pro AI asistenty">
 <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=5">
+<link rel="stylesheet" href="assets/site.css?v=6">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -220,13 +220,20 @@
   <div class="wrap">
     <a class="logo" href="/" aria-label="AIOMARKETING.cz, úvod"><b>AIO</b>marketing.cz</a>
     <nav class="nav" aria-label="Hlavní navigace">
-      <a href="#kdo">Kdo jsme</a>
-      <a href="#sluzby">Služby</a>
+      <a href="#sluzby">Přehled služeb</a>
       <a href="#cenik">Ceník</a>
-      <a href="#reference">Reference</a>
+      <a href="/lide/">Lidé</a>
+      <a href="/pripadove-studie/">Případové studie</a>
       <a href="#kontakt">Kontakt</a>
     </nav>
-    <div class="top-right"><a class="top-in" href="/app/#prihlaseni" data-track="open_account">Registrace / Přihlášení</a></div>
+    <div class="top-right"><a class="top-in" href="/app/#prihlaseni" data-track="open_account">Registrace / Přihlášení</a>
+      <details class="menu"><summary>Menu</summary><nav aria-label="Menu">
+      <a href="#sluzby">Přehled služeb</a>
+      <a href="#cenik">Ceník</a>
+      <a href="/lide/">Lidé</a>
+      <a href="/pripadove-studie/">Případové studie</a>
+      <a href="#kontakt">Kontakt</a>
+    </nav></details></div>
   </div>
 </header>
 
@@ -238,7 +245,7 @@
     <h1>Přivádíme poptávky <span class="hl">z&nbsp;Googlu i&nbsp;z&nbsp;AI</span>, bez&nbsp;placené reklamy.</h1>
     <p class="lead">Zákazníci se dnes neptají jen Googlu, ale i&nbsp;ChatGPT. Upravíme váš web tak, aby o&nbsp;vás měli oba správné údaje. S&nbsp;měsíční péčí navíc uvidíte, kolik lidí přišlo a&nbsp;kolik jich kliklo na telefon.</p>
     <form class="check" action="/app/" method="get">
-      <label for="web">Jak vašemu webu rozumí umělá inteligence?</label>
+      <label for="web">Zjistěte, jak vašemu webu nebo <span class="nw">e-shopu</span> rozumí umělá inteligence</label>
       <div><input id="web" name="web" type="text" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="300" placeholder="www.vasefirma.cz" required><button class="btn btn-primary" data-track="check_start">Zkontrolovat zdarma</button></div>
     </form>
     <p class="hero-note">Výsledek uvidíte za pár vteřin, bez registrace. Radši si promluvíte? <a href="tel:+420606663826" data-track="phone_click">Zavolejte 606&nbsp;663&nbsp;826</a>.</p>
@@ -252,6 +259,18 @@
     <p><strong>Certifikovaní lidé</strong>Všichni jsme prošli kurzy Edu Partners, akreditované vzdělávací firmy založené v&nbsp;roce 2011.</p>
   </div>
 </div>
+
+<section class="logos" aria-labelledby="loga">
+  <div class="wrap">
+    <h2 id="loga">Weby, o&nbsp;které se staráme</h2>
+    <ul>
+      <li><a href="/pripadove-studie/"><img src="assets/loga/ortocentrum.png" width="260" height="75" alt="ORTOCENTRUM"><span>4&nbsp;weby ortopedické sítě</span></a></li>
+      <li><a href="https://www.edu-partners.cz/"><img src="assets/loga/edu-partners.webp" width="480" height="91" alt="Edu Partners"><span>kurzy a&nbsp;rekvalifikace, naše firma</span></a></li>
+      <li><a href="https://micek.academy/"><b>micek.academy</b><span>online studium, náš projekt</span></a></li>
+      <li><a href="https://michalmicek.cz/"><b>michalmicek.cz</b><span>web zakladatele</span></a></li>
+    </ul>
+  </div>
+</section>
 
 <section class="block" id="kdo">
   <div class="wrap">
@@ -286,6 +305,7 @@
         <p>Přes 14&nbsp;let v&nbsp;e-commerce, fintechu a&nbsp;vzdělávání. V&nbsp;roce 2011 založil Edu Partners, akreditovanou vzdělávací firmu s&nbsp;kurzy v&nbsp;Praze a&nbsp;Ostravě. Dnes školí firmy v&nbsp;práci s&nbsp;umělou inteligencí.</p>
         <p>Komunitu založil a&nbsp;za výsledek vám s&nbsp;firmou Edu Partners odpovídá.</p>
         <p><a href="https://www.linkedin.com/in/michalmicek/">LinkedIn</a> · <a href="https://michalmicek.cz/">michalmicek.cz</a></p>
+        <p><a class="btn btn-ghost" href="/lide/">Podívat se na další lidi</a></p>
       </div>
     </div>
   </div>
@@ -419,6 +439,19 @@
         </ul>
       </div>
     </div>
+    <div class="lead-box" id="prehled">
+      <div>
+        <h3>Kompletní přehled služeb v&nbsp;PDF</h3>
+        <p>Co která služba řeší, kolik stojí a&nbsp;kdy ji naopak nepotřebujete. Můžete ho v&nbsp;klidu projít nebo poslat kolegovi.</p>
+      </div>
+      <form id="lead-form" novalidate>
+        <label for="lead-email">Váš e-mail</label>
+        <div><input id="lead-email" name="email" type="email" autocomplete="email" maxlength="200" placeholder="jana@vasefirma.cz" required><button class="btn btn-primary">Stáhnout přehled</button></div>
+        <label class="tick"><input type="checkbox" name="marketing"><span>Můžete mi občas poslat tip nebo novinku. Souhlas kdykoli odvolám.</span></label>
+        <p class="lead-msg" role="status" hidden></p>
+        <p class="small">E-mail uložíme nejdéle na rok, abychom věděli, koho služby zajímají. Bez zaškrtnutí vám nic posílat nebudeme. <a href="/app/#soukromi">Ochrana údajů</a></p>
+      </form>
+    </div>
     <p class="src">Co není v&nbsp;ceníku, naceníme podle rozsahu. Vezmeme jen zakázku, na kterou máme správné lidi. Právní posouzení dokumentů dělá advokát.</p>
   </div>
 </section>
@@ -512,6 +545,7 @@
           <li>Měření kliknutí na telefon, e-mail, mapu a&nbsp;otevřené dotazy</li>
           <li>Automatický měsíční report pro majitele</li>
         </ul>
+        <p class="case-link"><a class="btn btn-primary" href="/pripadove-studie/">Přečíst případovou studii</a></p>
       </div>
     </div>
     <div class="case-2">
@@ -649,22 +683,6 @@
   </div>
 </footer>
 
-<script>
-(function () {
-  function track(name) {
-    if (typeof window.gtag === 'function') window.gtag('event', name);
-  }
-  document.querySelectorAll('[data-track]').forEach(function (el) {
-    el.addEventListener('click', function () { track(el.getAttribute('data-track')); });
-  });
-  document.querySelectorAll('.faq details').forEach(function (d) {
-    d.addEventListener('toggle', function () {
-      if (d.open && typeof window.gtag === 'function') {
-        window.gtag('event', 'faq_open', { question: d.querySelector('summary').textContent.trim() });
-      }
-    });
-  });
-})();
-</script>
+<script src="assets/site.js?v=1" defer></script>
 </body>
 </html>

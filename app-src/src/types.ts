@@ -1,5 +1,5 @@
 export type Role = "absolvent" | "klient";
-export interface Profile { user_id: string; role: Role; status: "ceka" | "schvaleny" | "pozastaveny"; full_name: string; email: string; phone: string | null; course: string | null; course_year: number | null; skill: string | null; hours_week: number | null; wants_calls: boolean; portfolio_url: string | null; created_at: string }
+export interface Profile { user_id: string; role: Role; status: "ceka" | "schvaleny" | "pozastaveny"; full_name: string; email: string; phone: string | null; course: string | null; course_year: number | null; skill: string | null; hours_week: number | null; wants_calls: boolean; portfolio_url: string | null; public_profile: boolean; created_at: string }
 export interface Client { id: string; user_id: string | null; company: string; web: string | null; contact_name: string | null; email: string | null; phone: string | null; note: string | null; goal: string | null; brought_by: string | null; created_at: string }
 export type Light = "ok" | "pozor" | "chyba";
 export interface AuditItem { key: string; title: string; status: Light; note: string }
@@ -12,8 +12,9 @@ export interface Task { id: string; project_id: string; title: string; descripti
 export interface TimeEntry { id: string; task_id: string; user_id: string | null; hours: number; note: string | null; created_at: string }
 export interface Message { id: string; client_id: string; author: string | null; author_name: string; body: string; created_at: string }
 export interface Interest { id: string; client_id: string; service: string; created_at: string }
+export interface Lead { id: string; email: string; marketing: boolean; created_at: string }
 export interface Share { user_id: string | null; full_name: string; hours: number; amount: number }
-export interface Data { uid: string; email: string; admin: boolean; meta: { role?: Role; audit?: string; web?: string; goal?: string }; profile: Profile | null; profiles: Profile[]; clients: Client[]; audits: Audit[]; documents: Doc[]; projects: Project[]; tasks: Task[]; time: TimeEntry[]; messages: Message[]; interests: Interest[]; team: Record<string, string> }
+export interface Data { uid: string; email: string; admin: boolean; meta: { role?: Role; audit?: string; web?: string; goal?: string }; profile: Profile | null; profiles: Profile[]; clients: Client[]; audits: Audit[]; documents: Doc[]; projects: Project[]; tasks: Task[]; time: TimeEntry[]; messages: Message[]; interests: Interest[]; leads: Lead[]; team: Record<string, string> }
 export type Form = Record<string, string | number | boolean | null>;
 export interface Api {
   load(): Promise<Data | null>;
