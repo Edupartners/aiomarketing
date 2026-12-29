@@ -58,12 +58,8 @@ a:hover { color: var(--accent-ink); }
 .nav a { text-decoration: none; }
 .nav a:hover { text-decoration: underline; }
 .top-right { display: flex; align-items: center; gap: 18px; }
-.top-link { font-size: 15px; white-space: nowrap; }
-.top-reg { display: flex; gap: 8px; }
-.top-reg a { font-size: 15px; font-weight: 600; line-height: 1.2; text-decoration: none; text-align: center; border: 1px solid var(--ink); padding: 11px 14px; white-space: nowrap; }
-.top-reg a:hover { background: var(--ink); color: var(--paper); }
-.top-reg .main { background: var(--accent); border-color: var(--accent); color: var(--white); }
-.top-reg .main:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+.top-in { font-size: 15px; font-weight: 600; line-height: 1.2; text-decoration: none; border: 1px solid var(--accent); background: var(--accent); color: var(--white); padding: 12px 16px; white-space: nowrap; }
+.top-in:hover { background: var(--accent-ink); color: var(--white); }
 
 /* Buttons */
 .btn { display: inline-block; font: 600 16px/1 var(--sans); padding: 17px 24px; text-decoration: none; border: 1px solid var(--ink); }
@@ -235,13 +231,12 @@ h2 { font-size: clamp(32px, 4.2vw, 52px); line-height: 1.08; max-width: 18em; }
   .steps { grid-template-columns: 1fr; }
   .steps li, .steps li + li { padding: 18px 0; border-left: 0; border-bottom: 1px solid var(--line); }
   .about img { max-width: 240px; }
-  .top .wrap { flex-wrap: wrap; height: auto; gap: 0; padding-top: 14px; padding-bottom: 12px; }
-  .top-right { display: contents; }
-  .top-reg { width: 100%; margin-top: 12px; }
-  .top-reg a { flex: 1; min-width: 0; padding: 13px 4px; font-size: 14px; white-space: normal; }
+  .top .wrap { gap: 10px; }
+  .top-in { font-size: 14px; padding: 12px 10px; }
   .code { white-space: pre; overflow-x: auto; overflow-wrap: normal; font-size: 12px; }
   .price .u { flex-basis: 100%; }
   .btn { width: 100%; text-align: center; }
   .plan .btn { align-self: stretch; }
 }
 .intro-price { margin: -8px 0 22px; padding: 10px 14px; background: var(--marker); color: var(--ink); font-size: 15px; font-weight: 600; }
+@media (max-width: 370px) { .top .wrap { flex-wrap: wrap; height: auto; padding-top: 12px; padding-bottom: 12px; } }

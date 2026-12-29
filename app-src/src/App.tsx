@@ -60,7 +60,7 @@ export function App() {
   const legal = tab === "podminky" ? <Podminky /> : tab === "soukromi" ? <Soukromi /> : null;
   const ready = !!data && (data.admin || !!data.profile), stopped = !!data && !data.admin && data.profile?.status === "pozastaveny";
   const waiting = !!data && !data.admin && data.profile?.status === "ceka", inside = ready && !stopped && !waiting && !recovery && !broken && !legal;
-  useEffect(() => { if (data || tab) document.title = `${tab === "podminky" ? "Obchodní podmínky" : tab === "soukromi" ? "Ochrana údajů" : inside ? current?.[1] : tab.startsWith("registrace") ? "Registrace" : "Přihlášení"} | AIOMARKETING.cz`; }, [data, current, tab, inside]);
+  useEffect(() => { if (data || tab) document.title = `${tab === "podminky" ? "Obchodní podmínky" : tab === "soukromi" ? "Ochrana údajů" : inside ? current?.[1] : tab.startsWith("registrace") ? "Registrace" : "Registrace a přihlášení"} | AIOMARKETING.cz`; }, [data, current, tab, inside]);
   const View = current?.[2];
   const out = async () => { setData(null); location.hash = "prihlaseni"; await sb.auth.signOut({ scope: "local" }); };
 
@@ -69,7 +69,7 @@ export function App() {
     <div className={inside ? "shell" : "open"}>
       <header className="side"><a className="logo" href={inside || DEMO ? "#" : "/"}><b>AIO</b>marketing</a>
         {inside && <nav aria-label="Hlavní navigace">{list.map(([k, l, , count]) => <a key={k} href={"#" + k} aria-current={k === current?.[0] ? "page" : undefined}>{l}{!!count && <span>{count}</span>}</a>)}</nav>}
-        {data ? <div className="who"><p>{data.profile?.full_name ?? data.email}</p>{!DEMO && <button className="link" onClick={out}>Odhlásit</button>}</div> : !DEMO && tab !== "prihlaseni" && <a className="btn" href="#prihlaseni">Přihlásit se</a>}
+        {data ? <div className="who"><p>{data.profile?.full_name ?? data.email}</p>{!DEMO && <button className="link" onClick={out}>Odhlásit</button>}</div> : !DEMO && tab !== "prihlaseni" && <a className="btn" href="#prihlaseni">Registrace / Přihlášení</a>}
       </header>
       <div className="body">
         {legal ? legal
