@@ -320,3 +320,9 @@ h2 { font-size: clamp(32px, 4.2vw, 52px); line-height: 1.08; max-width: 18em; }
 html { scroll-padding-top: 80px; }
 .hero.sub + .block { padding-top: clamp(20px, 3vw, 36px); }
 @media (max-width: 480px) { html { scroll-padding-top: 118px; } .top-right { width: 100%; justify-content: space-between; } }
+
+/* Vysvětlení ceny */
+.worth { margin: 0 0 4px; font-weight: 600; color: var(--ink-2); }
+.why { margin-top: 28px; padding: clamp(22px, 3vw, 34px); border: 1px solid var(--ink); display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); gap: 14px 40px; }
+.why h3 { font-size: 24px; line-height: 1.25; } .why p { margin: 0; color: var(--ink-2); }
+@media (max-width: 760px) { .why { grid-template-columns: minmax(0, 1fr); } }
