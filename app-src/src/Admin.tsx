@@ -11,17 +11,33 @@ const ST: Record<Profile["status"], string> = { ceka: "Ke schválení", schvalen
 
 export function Graduates() {
   const { data, api, run, busy } = useApp();
-  const [skill, setSkill] = useState(""), [st, setSt] = useState("");
-  const all = data.profiles.filter((p) => p.role === "absolvent"), list = all.filter((p) => (!skill || p.skill === skill) && (!st || p.status === st)).sort((a, b) => Number(b.status === "ceka") - Number(a.status === "ceka"));
+  const [skill, setSkill] = useState(""), [st, setSt] = useState(""), [tag, setTag] = useState(""), [q, setQ] = useState(""), [edit, setEdit] = useState("");
+  const noteOf = (u: string) => data.notes.find((n) => n.user_id === u), tags = [...new Set(data.notes.flatMap((n) => n.tags))].sort((a, b) => a.localeCompare(b, "cs"));
+  const text = (p: Profile) => [p.full_name, p.email, p.course, noteOf(p.user_id)?.note, ...(noteOf(p.user_id)?.tags ?? [])].join(" ").toLowerCase();
+  const all = data.profiles.filter((p) => p.role === "absolvent"), list = all.filter((p) => (!skill || p.skill === skill) && (!st || p.status === st) && (!tag || (tag === "-" ? !noteOf(p.user_id)?.tags.length : noteOf(p.user_id)?.tags.includes(tag))) && text(p).includes(q.toLowerCase())).sort((a, b) => Number(b.status === "ceka") - Number(a.status === "ceka"));
   const count = (u: string) => new Set(data.tasks.filter((t) => t.assignee === u).map((t) => t.project_id)).size;
-  return <Section title="Specialisté" side={<div className="filters"><select aria-label="Dovednost" value={skill} onChange={(e) => setSkill(e.target.value)}><option value="">Všechny dovednosti</option>{SKILLS.map((s) => <option key={s}>{s}</option>)}</select>
+  return <Section title="Specialisté" side={<div className="filters"><input className="search" type="search" aria-label="Hledat specialistu nebo poznámku" placeholder="Hledat" value={q} onChange={(e) => setQ(e.target.value)} /><select aria-label="Štítek" value={tag} onChange={(e) => setTag(e.target.value)}><option value="">Všechny štítky</option>{tags.map((t) => <option key={t}>{t}</option>)}<option value="-">Bez štítku</option></select><select aria-label="Dovednost" value={skill} onChange={(e) => setSkill(e.target.value)}><option value="">Všechny dovednosti</option>{SKILLS.map((s) => <option key={s}>{s}</option>)}</select>
     <select aria-label="Stav" value={st} onChange={(e) => setSt(e.target.value)}><option value="">Všechny stavy</option>{Object.entries(ST).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>}>
     {list.length ? <div className="scroll"><table><thead><tr><th>Jméno</th><th>Kurz</th><th>Umí nejlépe</th><th className="r">Týdně</th><th className="r">Zakázky</th><th>Stav</th><th></th></tr></thead><tbody>{list.map((p) => <tr key={p.user_id}>
-      <td><strong>{p.full_name}</strong><small><a href={"mailto:" + p.email}>{p.email}</a>{p.phone && <> · {p.phone}</>}</small></td><td>{p.course} {p.course_year}</td>
+      <td><strong>{p.full_name}</strong><small><a href={"mailto:" + p.email}>{p.email}</a>{p.phone && <> · {p.phone}</>}</small>
+        {edit === p.user_id ? <NoteForm user={p.user_id} tags={tags} close={() => setEdit("")} /> : <><p className="labels">{noteOf(p.user_id)?.tags.map((t) => <button key={t} type="button" className="label" title={"Ukázat všechny se štítkem " + t} onClick={() => setTag(t)}>{t}</button>)}<button type="button" className="link" onClick={() => setEdit(p.user_id)}>{noteOf(p.user_id) ? "Upravit poznámku" : "Přidat štítek nebo poznámku"}</button></p>{noteOf(p.user_id)?.note && <p className="private">{noteOf(p.user_id)!.note}</p>}</>}</td><td>{p.course} {p.course_year}</td>
       <td>{p.skill}{(p.wants_calls || p.portfolio_url) && <small>{p.wants_calls && "chce volat firmám "}{p.portfolio_url && <a href={href(p.portfolio_url)} target="_blank" rel="noreferrer">ukázka práce</a>}</small>}</td>
       <td className="r">{hod(p.hours_week ?? 0)}</td><td className="r">{count(p.user_id)}</td><td><span className={"tag " + p.status}>{ST[p.status]}</span></td>
       <td className="r">{p.status === "schvaleny" ? <button className="link" disabled={busy} onClick={() => run(() => api.setStatus(p.user_id, "pozastaveny"), "Přístup je zrušený.")}>Zrušit přístup</button> : <button className="btn primary" disabled={busy} onClick={() => run(() => api.setStatus(p.user_id, "schvaleny"), p.full_name + " má přístup k úkolům.")}>{p.status === "ceka" ? "Schválit" : "Obnovit"}</button>}</td></tr>)}</tbody></table></div> : <Empty>Nikdo tu není.</Empty>}
   </Section>;
+}
+
+/** Soukromé: štítky a poznámku vidí jen správce, specialista ne. */
+function NoteForm({ user, tags, close }: { user: string; tags: string[]; close: () => void }) {
+  const { data, api, run, busy } = useApp(), old = data.notes.find((n) => n.user_id === user);
+  const [mine, setMine] = useState(old?.tags ?? []), [fresh, setFresh] = useState("");
+  const add = (list: string[]) => [...list, ...fresh.split(",").map((t) => t.trim().slice(0, 40)).filter((t) => t && !list.some((x) => x.toLowerCase() === t.toLowerCase()))];
+  const flip = (t: string) => setMine((m) => m.includes(t) ? m.filter((x) => x !== t) : [...m, t]);
+  return <form className="reveal" onSubmit={async (e) => { const f = read(e); if (await run(() => api.saveNote({ user_id: user, tags: add(mine), note: f.note as string | null }), "Poznámka je uložená.")) close(); }}>
+    <p className="labels">{[...new Set([...tags, ...mine])].map((t) => <button key={t} type="button" className="label" aria-pressed={mine.includes(t)} onClick={() => flip(t)}>{t}</button>)}</p>
+    <Field label="Nový štítek" hint="Víc štítků oddělte čárkou."><input value={fresh} maxLength={200} placeholder="např. Umí volat" onChange={(e) => setFresh(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); setMine(add(mine)); setFresh(""); } }} /></Field>
+    <Field label="Poznámka" hint="Vidíte ji jen vy jako správce."><textarea name="note" rows={3} maxLength={4000} defaultValue={old?.note ?? ""} /></Field>
+    <button className="btn primary" disabled={busy}>Uložit</button><button type="button" className="link" onClick={close}>Zavřít bez uložení</button></form>;
 }
 
 /** Fáze klienta se počítá z toho, co se opravdu stalo. Ručně se nic nepřepíná. */

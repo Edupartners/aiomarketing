@@ -1,5 +1,5 @@
 import { SERVICES } from "./services";
-import type { Api, AuditItem, Client, Data, Profile, Project, Task } from "./types";
+import type { AdminNote, Api, AuditItem, Client, Data, Profile, Project, Task } from "./types";
 
 // Ukázka bez databáze: vymyšlené údaje v paměti, po obnovení stránky se vrátí na začátek.
 export type DemoWho = "firma" | "klient" | "absolvent" | "spravce";
@@ -64,6 +64,7 @@ const db = {
   messages: [
     { id: "m1", client_id: "k1", author: "cyril", author_name: "Cyril (ukázka)", body: "Dobrý den, audit je hotový. Můžete mi poslat otevírací dobu prodejny?", created_at: ago(3) },
     { id: "m2", client_id: "k1", author: "petr", author_name: "Petr (ukázka)", body: "Dobrý den, po–pá 6–17 h, v sobotu do 11 h.", created_at: ago(2) }],
+  notes: [{ user_id: "cyril", tags: ["Ambasador", "Umí WordPress"], note: "Spolehlivý, na zakázky radši dopoledne." }, { user_id: "bara", tags: ["Texty"], note: null }] as AdminNote[],
   checks: [{ id: "r1", url: "https://www.kavarna-ukazka.cz/", score: 38, created_at: ago(1) }],
   leads: [{ id: "l1", email: "jana@ukazka.cz", marketing: true, created_at: ago(1) }],
   interests: [{ id: "i1", client_id: "k1", service: "Měsíční report", created_at: ago(1) }],
@@ -85,7 +86,7 @@ export const demoApi: Api = {
       audits: db.audits.filter((x) => mine(x.client_id)), documents: db.documents.filter((x) => mine(x.client_id)),
       projects: db.projects.filter((p) => !kl || p.client_id === "k1"), tasks: db.tasks.filter((t) => !kl || t.project_id === "z1"),
       time: db.time.filter((t) => adm || t.user_id === u), messages: db.messages.filter((x) => mine(x.client_id)),
-      interests: db.interests.filter((x) => mine(x.client_id)), leads: adm ? db.leads : [], checks: adm ? db.checks : [],
+      interests: db.interests.filter((x) => mine(x.client_id)), leads: adm ? db.leads : [], checks: adm ? db.checks : [], notes: adm ? db.notes : [],
       team: Object.fromEntries(db.profiles.filter((p) => p.role === "absolvent" && p.status === "schvaleny").map((p) => [p.user_id, p.full_name])),
     };
     return structuredClone(d);
@@ -137,6 +138,7 @@ export const demoApi: Api = {
     return Object.entries(by).filter(([, h]) => h > 0).map(([user_id, hours]) => ({ user_id, full_name: db.profiles.find((x) => x.user_id === user_id)!.full_name, hours, amount: Math.round((p.price * p.people_pct * hours) / sum) / 100 }));
   },
   async setStatus(user, status) { db.profiles.find((p) => p.user_id === user)!.status = status; },
+  async saveNote(n) { db.notes = [...db.notes.filter((x) => x.user_id !== n.user_id), n]; },
   async setProject(i, patch) { Object.assign(db.projects.find((p) => p.id === i)!, patch); },
   async audit(url) {
     await new Promise((r) => setTimeout(r, 1400));
