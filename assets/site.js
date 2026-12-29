@@ -50,7 +50,10 @@
       var li = document.createElement('li'), h = document.createElement('h3'), s = document.createElement('p'), c = document.createElement('p');
       h.textContent = p.full_name; s.className = 'focus'; s.textContent = p.skill || '';
       c.textContent = [p.course, p.course_year].filter(Boolean).join(', ');
-      li.append(h, s, c);
+      var f = document.createElement(p.photo ? 'img' : 'span');
+      if (p.photo) { f.src = p.photo; f.alt = p.full_name; f.width = f.height = 320; }
+      else { f.className = 'ini'; f.setAttribute('aria-hidden', 'true'); f.textContent = p.full_name.split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase(); }
+      li.append(f, h, s, c);
       if (/^https?:\/\//i.test(p.portfolio_url || '')) {
         var a = document.createElement('a'); a.href = p.portfolio_url; a.rel = 'nofollow noopener'; a.textContent = 'Ukázka práce'; li.appendChild(a);
       }
