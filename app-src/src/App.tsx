@@ -82,7 +82,7 @@ export function App() {
               : waiting ? <main className="gate"><h1>Jste na seznamu</h1><p>Děkujeme, {data.profile!.full_name}. Jakmile vás schválíme, uvidíte tady volné úkoly. Začínáme jednou zkušební zakázkou, takže to může chvíli trvat.</p><button className="btn" onClick={load}>Zkontrolovat znovu</button></main>
               : <main className="page" key={current![0] + (id ?? "") + who}>{View && <View id={id} />}</main>}
           </AppCtx.Provider>}
-        <footer className="foot"><p>Edu Partners s.r.o., IČO 28660757 · odpovídá Michal Míček</p><p><a href="#podminky">Obchodní podmínky</a><a href="#soukromi">Ochrana údajů</a><button className="link" onClick={openCookies}>Nastavení cookies</button>{!data && <a href="#registrace">Pro absolventy</a>}</p></footer>
+        <footer className="foot"><p>Edu Partners s.r.o., IČO 28660757 · odpovídá Michal Míček</p><p><a href="#podminky">Obchodní podmínky</a><a href="#soukromi">Ochrana údajů</a><button className="link" onClick={openCookies}>Nastavení cookies</button>{!data && <a href="#registrace">Pro specialisty</a>}</p></footer>
       </div>
     </div>
     {toast && <p role={toast.bad ? "alert" : "status"} className={"toast" + (toast.bad ? " bad" : "")}>{toast.text}<button aria-label="Zavřít" onClick={() => setToast(null)}>×</button></p>}

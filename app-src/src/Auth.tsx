@@ -48,7 +48,7 @@ export function Login() {
       <button type="button" className="link" onClick={() => { setLost(!lost); setMsg(null); }}>{lost ? "Zpět na přihlášení" : "Zapomenuté heslo"}</button></form>;
   if (lost) return <main className="gate"><h1>Zapomenuté heslo</h1>{form}</main>;
   return <main className="entry"><section><h1>Registrace</h1><p className="meta">Jsem tu poprvé. Účet je zdarma.</p>
-      <div className="choices"><a href="#registrace-firma">Jsem firma<small>Chci, aby nás zákazníci našli</small></a><a href="#registrace">Jsem absolvent kurzu Edu Partners<small>Chci praxi na skutečných zakázkách</small></a></div></section>
+      <div className="choices"><a href="#registrace-firma">Jsem firma<small>Chci, aby nás zákazníci našli</small></a><a href="#registrace">Jsem specialista Edu Partners<small>Mám certifikát z kurzu a chci praxi na skutečných zakázkách</small></a></div></section>
     <section><h2>Přihlášení</h2><p className="meta">Už účet mám. Platí i účet z micek.academy.</p>{form}</section></main>;
 }
 
@@ -76,7 +76,7 @@ export function Onboarding() {
   const { run, api, data, busy } = useApp();
   const m = data.meta, saved = loadSaved(), audit = saved?.run.id ?? m.audit ?? null, web = saved?.run.url ?? m.web ?? "", goal = saved?.goal ?? m.goal ?? null;
   const [role, setRole] = useState<Role | null>(m.role ?? (audit ? "klient" : null));
-  if (!role) return <main className="gate"><h1>Kdo jste?</h1><div className="choices"><button onClick={() => setRole("klient")}>Firma, která chce být vidět</button><button onClick={() => setRole("absolvent")}>Absolvent kurzu, který chce praxi</button></div></main>;
+  if (!role) return <main className="gate"><h1>Kdo jste?</h1><div className="choices"><button onClick={() => setRole("klient")}>Firma, která chce být vidět</button><button onClick={() => setRole("absolvent")}>Specialista Edu Partners, který chce praxi</button></div></main>;
   const firm = role === "klient";
   return <main className="gate"><h1>{firm ? "Poslední krok" : "Řekněte nám o sobě"}</h1>
     <form onSubmit={async (e) => { const p = { ...read(e), role, audit, goal, terms_version: TERMS }; if (await run(async () => { await api.call("aio_register", { p }); if (!firm) await api.call("aio_update_profile", { p }); })) clearSaved(); }}>
@@ -88,5 +88,5 @@ export function Onboarding() {
       <label className="check"><input type="checkbox" name="consent" required /><span>{firm ? <>Jednám za firmu nebo jako podnikatel a souhlasím s <a href="#podminky" target="_blank">obchodními podmínkami</a>. Vím, že na zakázkách pracují absolventi, kteří získávají praxi.</> : <>Údaje klientů a jejich přístupy nikomu nepředám a použiju je jen pro práci na zakázce.</>}</span></label>
       <p className="meta">Jak s údaji zacházíme, najdete v <a href="#soukromi" target="_blank">ochraně osobních údajů</a>.</p>
       <button className="btn primary wide" disabled={busy}>{firm ? "Ukázat celý výsledek" : "Chci se zapojit"}</button></form>
-    <p><button className="link" onClick={() => setRole(null)}>{firm ? "Nejsem firma" : "Nejsem absolvent"}</button></p></main>;
+    <p><button className="link" onClick={() => setRole(null)}>{firm ? "Nejsem firma" : "Nejsem specialista"}</button></p></main>;
 }
