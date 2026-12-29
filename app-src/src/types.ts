@@ -6,7 +6,7 @@ export interface AuditItem { key: string; title: string; status: Light; note: st
 export interface Run { id: string; url: string; score: number; items: AuditItem[] }
 export interface Audit { id: string; client_id: string; url: string; score: number; items: AuditItem[]; created_at: string }
 export interface Doc { id: string; client_id: string; kind: "audit" | "report"; title: string; path: string; created_at: string }
-export interface Project { id: string; client_id: string; name: string; price: number; people_pct: number; ambassador: string | null; status: "bezi" | "hotovo" | "zaplaceno"; created_at: string }
+export interface Project { id: string; client_id: string; name: string; price: number; people_pct: number; ambassador: string | null; status: "bezi" | "hotovo" | "zaplaceno"; started_on: string; due_on: string | null; created_at: string }
 export type TaskStatus = "volne" | "dela" | "kontrola" | "hotovo";
 export interface Task { id: string; project_id: string; title: string; description: string | null; estimate_h: number; status: TaskStatus; assignee: string | null; approved_h: number | null; review_note: string | null; sort: number }
 export interface TimeEntry { id: string; task_id: string; user_id: string | null; hours: number; note: string | null; created_at: string }
@@ -22,7 +22,7 @@ export interface Api {
   call(fn: string, args: Record<string, unknown>): Promise<void>;
   shares(project: string): Promise<Share[]>;
   setStatus(user: string, status: Profile["status"]): Promise<void>;
-  setProject(id: string, patch: Partial<Pick<Project, "status" | "ambassador">>): Promise<void>;
+  setProject(id: string, patch: Partial<Pick<Project, "status" | "ambassador" | "started_on" | "due_on">>): Promise<void>;
   audit(url: string): Promise<Run>;
   addDoc(client: string, kind: Doc["kind"], title: string, file: File): Promise<void>;
   openDoc(d: Doc): Promise<void>;

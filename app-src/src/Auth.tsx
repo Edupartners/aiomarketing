@@ -9,7 +9,7 @@ const cz: [RegExp, string][] = [
   [/invalid login/i, "E-mail nebo heslo nesouhlasí."], [/not confirmed/i, "Nejdřív potvrďte registraci odkazem v e-mailu."], [/already registered/i, "Tento e-mail už účet má. Přihlaste se."],
   [/different from the old/i, "Nové heslo musí být jiné než to staré."], [/pwned|leaked|known to be/i, "Toto heslo uniklo na internet u jiné služby. Zvolte prosím jiné."],
   [/at least|weak|password should/i, "Heslo je příliš slabé. Zvolte aspoň 10 znaků."], [/rate limit|seconds/i, "Příliš mnoho pokusů za sebou. Zkuste to za chvíli."],
-  [/fetch|network/i, "Nepodařilo se spojit se serverem. Zkontrolujte připojení."], [/violates check constraint|invalid input|value too long/i, "Některý údaj nemá správný tvar. Zkontrolujte formulář."],
+  [/fetch|network/i, "Nepodařilo se spojit se serverem. Zkontrolujte připojení."], [/aio_projects_terminy/, "Dokončení nemůže být dřív než datum zakázky."], [/violates check constraint|invalid input|value too long/i, "Některý údaj nemá správný tvar. Zkontrolujte formulář."],
   [/row-level|permission denied/i, "K tomu nemáte oprávnění."], [/JWT|session/i, "Přihlášení vypršelo. Přihlaste se prosím znovu."],
 ];
 export const cesky = (m: string) => cz.find(([r]) => r.test(m))?.[1] ?? m;

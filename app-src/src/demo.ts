@@ -39,8 +39,8 @@ const db = {
   documents: [
     { id: "d1", client_id: "k1", kind: "audit" as const, title: "Základní GEO audit", path: "", created_at: ago(8) },
     { id: "d2", client_id: "k1", kind: "report" as const, title: "Měsíční report, listopad 2026", path: "", created_at: ago(20) }],
-  projects: [{ id: "z1", client_id: "k1", name: "GEO Visible balíček: Pekařství Ukázka", price: 10000, people_pct: 70, ambassador: "cyril", status: "bezi", created_at: ago(6) },
-    { id: "z2", client_id: "k3", name: "GEO Visible balíček: Truhlářství Ukázka", price: 10000, people_pct: 70, ambassador: "dana", status: "bezi", created_at: ago(3) }] as Project[],
+  projects: [{ id: "z1", client_id: "k1", name: "GEO Visible balíček: Pekařství Ukázka", price: 10000, people_pct: 70, ambassador: "cyril", status: "bezi", started_on: ago(6).slice(0, 10), due_on: ago(-24).slice(0, 10), created_at: ago(6) },
+    { id: "z2", client_id: "k3", name: "GEO Visible balíček: Truhlářství Ukázka", price: 10000, people_pct: 70, ambassador: "dana", status: "bezi", started_on: ago(40).slice(0, 10), due_on: ago(3).slice(0, 10), created_at: ago(3) }] as Project[],
   tasks: [
     ["Podrobný audit", "Jak web a firmu vidí AI dnes. Projděte základní audit a doplňte, co chybí.", 3, "hotovo", "bara", 3],
     ["Technické opravy", "Aby se AI na web dostala a přečetla ho: robots.txt, sitemap, llms.txt, rychlost.", 3, "kontrola", "dana", null],
@@ -118,8 +118,9 @@ export const demoApi: Api = {
       const c = (a.p_client as string) ?? "k1", w = db.clients.find((x) => x.id === c)?.web ?? "";
       db.audits.unshift({ id: id(), client_id: c, url: "https://" + w, score: 40, items: ITEMS, created_at: new Date().toISOString() });
     } else if (fn === "aio_new_project") {
+      if (String(a.p_due) < String(a.p_start)) err("Dokončení nemůže být dřív než datum zakázky.");
       const z = id(), c = db.clients.find((x) => x.id === a.p_client)!, s = SERVICES.find((x) => x.name === a.p_service)!, amb = (a.p_ambassador as string) || null;
-      db.projects.unshift({ id: z, client_id: c.id, name: `${s.name}: ${c.company}`, price: Number(a.p_price), people_pct: 70, ambassador: amb, status: "bezi", created_at: new Date().toISOString() });
+      db.projects.unshift({ id: z, client_id: c.id, name: `${s.name}: ${c.company}`, price: Number(a.p_price), people_pct: 70, ambassador: amb, status: "bezi", started_on: String(a.p_start), due_on: String(a.p_due), created_at: new Date().toISOString() });
       const add = (title: string, estimate_h: number, lead: boolean, description: string | null = null) => db.tasks.push({ id: id(), project_id: z, title, description, estimate_h, sort: n, status: lead && amb ? "dela" : "volne", assignee: lead ? amb : null, approved_h: null, review_note: null });
       if (s.name === "GEO Visible balíček") db.tasks.slice(0, 6).forEach((x) => add(x.title, x.estimate_h, x.title === "Vedení zakázky", x.description));
       else { add("Příprava", 1, false); add("Provedení", 2, false); add("Vedení zakázky", 1, true); }
