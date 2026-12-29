@@ -18,16 +18,17 @@ export const liveApi: Api = {
       fail(error);
       return data ?? [];
     };
-    const [admin, team, profiles, clients, audits, documents, projects, tasks, time, messages, interests, leads, checks] = await Promise.all([
+    const [admin, team, profiles, clients, audits, documents, projects, tasks, time, messages, interests, leads, checks, notes] = await Promise.all([
       sb.rpc("is_admin"), sb.rpc("aio_team"), table("profiles"), table("clients"), table("audits"), table("documents"),
       table("projects"), table("tasks", "sort", true), table("time"), table("messages", "created_at", true), table("interests"), table("leads"),
       sb.from("aio_audit_runs").select("id,url,score,created_at").order("created_at", { ascending: false }).limit(200),
+      sb.from("aio_admin_notes").select("user_id,tags,note"),
     ]);
     fail(admin.error); fail(team.error);
     return {
       uid: user.id, email: user.email ?? "", admin: !!admin.data, meta: user.user_metadata ?? {},
       profile: profiles.find((p) => p.user_id === user.id) ?? null,
-      profiles, clients, audits, documents, projects, tasks, time, messages, interests, leads, checks: checks.data ?? [],
+      profiles, clients, audits, documents, projects, tasks, time, messages, interests, leads, checks: checks.data ?? [], notes: notes.data ?? [],
       team: Object.fromEntries((team.data ?? []).map((t: { user_id: string; full_name: string }) => [t.user_id, t.full_name])),
     } as Data;
   },
@@ -38,6 +39,7 @@ export const liveApi: Api = {
     return data ?? [];
   },
   async setStatus(user, status) { fail((await sb.from("aio_profiles").update({ status }).eq("user_id", user)).error); },
+  async saveNote(n) { fail((await sb.from("aio_admin_notes").upsert({ ...n, updated_at: new Date().toISOString() })).error); },
   async setProject(id, patch) { fail((await sb.from("aio_projects").update(patch).eq("id", id)).error); },
   async audit(url) {
     const { data, error } = await sb.functions.invoke("aio-audit", { body: { url } });
