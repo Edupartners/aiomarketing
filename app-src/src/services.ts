@@ -2,7 +2,7 @@
 export interface Service { name: string; want: string; solves: string; price: number; unit: "jednou" | "od" | "mesic" | "hodina"; check?: string[] }
 
 export const SERVICES: Service[] = [
-  { name: "GEO Visible balíček", want: "Chci, aby umělá inteligence věděla, co prodávám", solves: "Lidé se dnes ptají ChatGPT třeba na to, kde koupit dobrý chleba. Upravíme váš web tak, aby o vás AI měla správné údaje.", price: 10000, unit: "jednou", check: ["pristup", "obsah", "kontakt", "data", "otazky", "rozcestnik"] },
+  { name: "GEO Visible balíček", want: "Chci, aby umělá inteligence věděla, co prodávám", solves: "Lidé se dnes ptají ChatGPT třeba na to, kde koupit dobrý chleba. Upravíme váš web tak, aby o vás AI měla správné údaje. V ceně máte 3 měsíce vlastního specialistu.", price: 10000, unit: "jednou", check: ["pristup", "obsah", "kontakt", "data", "otazky", "rozcestnik"] },
   { name: "Google Analytics", want: "Chci vědět, na co se lidé na mém webu dívají", solves: "Uvidíte, kolik lidí přišlo, co si prohlíželi a kolik jich kliklo na telefon.", price: 2500, unit: "jednou" },
   { name: "Měsíční péče a report", want: "Chci se o web nestarat", solves: "Každý měsíc dostanete krátký přehled v běžné řeči a my do 30 minut upravíme, co je potřeba.", price: 399, unit: "mesic" },
   { name: "SEO webu", want: "Chci, aby mě lidé snáz našli na Googlu", solves: "Když někdo ve vašem okolí hledá to, co děláte, má narazit i na vás.", price: 7500, unit: "od", check: ["popis"] },
