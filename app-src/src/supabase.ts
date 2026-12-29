@@ -18,15 +18,16 @@ export const liveApi: Api = {
       fail(error);
       return data ?? [];
     };
-    const [admin, team, profiles, clients, audits, documents, projects, tasks, time, messages, interests, leads] = await Promise.all([
+    const [admin, team, profiles, clients, audits, documents, projects, tasks, time, messages, interests, leads, checks] = await Promise.all([
       sb.rpc("is_admin"), sb.rpc("aio_team"), table("profiles"), table("clients"), table("audits"), table("documents"),
       table("projects"), table("tasks", "sort", true), table("time"), table("messages", "created_at", true), table("interests"), table("leads"),
+      sb.from("aio_audit_runs").select("id,url,score,created_at").order("created_at", { ascending: false }).limit(200),
     ]);
     fail(admin.error); fail(team.error);
     return {
       uid: user.id, email: user.email ?? "", admin: !!admin.data, meta: user.user_metadata ?? {},
       profile: profiles.find((p) => p.user_id === user.id) ?? null,
-      profiles, clients, audits, documents, projects, tasks, time, messages, interests, leads,
+      profiles, clients, audits, documents, projects, tasks, time, messages, interests, leads, checks: checks.data ?? [],
       team: Object.fromEntries((team.data ?? []).map((t: { user_id: string; full_name: string }) => [t.user_id, t.full_name])),
     } as Data;
   },

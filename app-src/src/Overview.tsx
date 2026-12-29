@@ -15,7 +15,7 @@ export function Overview() {
   const hit = (t: Task) => !show || (show === "moje" ? t.assignee === data.uid : t.status === show);
   const list = live.filter((p) => !show || tasks.some((t) => t.project_id === p.id && hit(t)));
   const todo = data.admin ? [
-    [data.profiles.filter((p) => p.role === "absolvent" && p.status === "ceka").length, "Absolventi ke schválení", "absolventi"],
+    [data.profiles.filter((p) => p.role === "absolvent" && p.status === "ceka").length, "Specialisté ke schválení", "specialiste"],
     [data.clients.filter((c) => !data.audits.some((a) => a.client_id === c.id)).length, "Firmy bez kontroly webu", "klienti"],
     [new Set(data.interests.map((i) => i.client_id).filter((c) => !data.projects.some((p) => p.client_id === c))).size, "Firmy, které si vybraly služby a nemají zakázku", "klienti"],
   ].filter(([c]) => Number(c) > 0) as [number, string, string][] : [];
