@@ -4,7 +4,7 @@ export interface Service { name: string; want: string; solves: string; price: nu
 export const SERVICES: Service[] = [
   { name: "GEO Visible balíček", want: "Chci, aby umělá inteligence věděla, co prodávám", solves: "Lidé se dnes ptají ChatGPT třeba na to, kde koupit dobrý chleba. Upravíme váš web tak, aby o vás AI měla správné údaje. V ceně máte 3 měsíce vlastního specialistu, hodinu měsíčně.", price: 10000, unit: "jednou", check: ["pristup", "obsah", "kontakt", "data", "otazky", "rozcestnik"] },
   { name: "Google Analytics", want: "Chci vědět, na co se lidé na mém webu dívají", solves: "Uvidíte, kolik lidí přišlo, co si prohlíželi a kolik jich kliklo na telefon.", price: 2500, unit: "jednou" },
-  { name: "Měsíční péče a report", want: "Chci se o web nestarat", solves: "Každý měsíc dostanete krátký přehled v běžné řeči a my do 30 minut upravíme, co je potřeba.", price: 399, unit: "mesic" },
+  { name: "Měsíční report", want: "Chci každý měsíc krátký přehled v běžné řeči", solves: "Kolik lidí přišlo, kolik jich volalo a co zlepšit. Ke GEO Visible balíčku ho máte 6 měsíců zdarma.", price: 199, unit: "mesic" },
   { name: "SEO webu", want: "Chci, aby mě lidé snáz našli na Googlu", solves: "Když někdo ve vašem okolí hledá to, co děláte, má narazit i na vás.", price: 7500, unit: "od", check: ["popis"] },
   { name: "Profil firmy na sítích", want: "Chci mít v pořádku Facebook, Instagram nebo LinkedIn", solves: "Založíme nebo opravíme profil: fotky, kontakty, otevírací doba. Cena je za jeden.", price: 1500, unit: "jednou" },
   { name: "Texty a grafika", want: "Chci lepší texty a obrázky", solves: "Kdo přijde na web, má hned pochopit, co prodáváte a jak si to koupit.", price: 500, unit: "hodina" },
@@ -15,7 +15,7 @@ export const SERVICES: Service[] = [
 export const GOALS: { label: string; pick: string[] }[] = [
   { label: "Málo lidí o nás ví", pick: ["GEO Visible balíček"] },
   { label: "Nevím, jestli web něco přináší", pick: ["Google Analytics"] },
-  { label: "Web je starý nebo zanedbaný", pick: ["Měsíční péče a report"] },
+  { label: "Web je starý nebo zanedbaný", pick: ["Jednoduchý web"] },
   { label: "Jen mě zajímá, jak jsme na tom", pick: [] },
 ];
 
