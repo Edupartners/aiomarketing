@@ -27,7 +27,7 @@ export function Findings({ items }: { items: Audit["items"] }) {
 }
 
 /** Adresa zadaná už na úvodní stránce (/app/?web=…). Po přečtení z adresního řádku zmizí. */
-const fromHome = (() => {
+export const fromHome = (() => {
   const q = new URLSearchParams(location.search), web = q.get("web")?.trim().slice(0, 300) ?? "";
   if (q.has("web")) { q.delete("web"); history.replaceState(null, "", location.pathname + (q.size ? "?" + q : "") + location.hash); if (web) clearSaved(); }
   return web;
