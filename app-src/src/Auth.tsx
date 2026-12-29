@@ -37,16 +37,19 @@ export function Register({ firm, saved, demo }: { firm: boolean; saved?: Saved |
 
 export function Login() {
   const [lost, setLost] = useState(false), [msg, setMsg] = useState<Msg>(null), [busy, setBusy] = useState(false);
-  return <main className="gate"><h1>{lost ? "Zapomenuté heslo" : "Přihlášení"}</h1>{!lost && <p className="meta">Platí i účet z micek.academy.</p>}
-    <form onSubmit={async (e) => {
+  const form = <form onSubmit={async (e) => {
       const f = read(e), email = String(f.email); setBusy(true); setMsg(null);
       const { error } = lost ? await sb.auth.resetPasswordForEmail(email, { redirectTo: back() }) : await sb.auth.signInWithPassword({ email, password: String(f.password) });
       setBusy(false);
       if (error) setMsg({ bad: true, text: cesky(error.message) }); else if (lost) setMsg({ bad: false, text: "Pokud u nás tento e-mail máte, odkaz je na cestě. Otevřete ho ve stejném prohlížeči." });
     }}><Field label="E-mail"><input name="email" type="email" required autoComplete="email" /></Field>
       {!lost && <Field label="Heslo"><input name="password" type="password" required autoComplete="current-password" /></Field>}
-      <Note m={msg} /><button className="btn primary wide" disabled={busy}>{lost ? "Poslat odkaz" : "Přihlásit se"}</button></form>
-    <p className="switch"><button className="link" onClick={() => { setLost(!lost); setMsg(null); }}>{lost ? "Zpět na přihlášení" : "Zapomenuté heslo"}</button><a className="link" href="#">Jsem firma, chci kontrolu webu</a><a className="link" href="#registrace">Jsem absolvent, chci se zapojit</a></p></main>;
+      <Note m={msg} /><button className="btn primary wide" disabled={busy}>{lost ? "Poslat odkaz" : "Přihlásit se"}</button>
+      <button type="button" className="link" onClick={() => { setLost(!lost); setMsg(null); }}>{lost ? "Zpět na přihlášení" : "Zapomenuté heslo"}</button></form>;
+  if (lost) return <main className="gate"><h1>Zapomenuté heslo</h1>{form}</main>;
+  return <main className="entry"><section><h1>Registrace</h1><p className="meta">Jsem tu poprvé. Účet je zdarma.</p>
+      <div className="choices"><a href="#registrace-firma">Jsem firma<small>Chci, aby nás zákazníci našli</small></a><a href="#registrace">Jsem absolvent kurzu Edu Partners<small>Chci praxi na skutečných zakázkách</small></a></div></section>
+    <section><h2>Přihlášení</h2><p className="meta">Už účet mám. Platí i účet z micek.academy.</p>{form}</section></main>;
 }
 
 export const RegisterPage = ({ firm, demo }: { firm: boolean; demo: boolean }) => <main className="gate"><h1>{firm ? "Účet pro firmu" : "Získejte praxi na skutečných zakázkách"}</h1><p>{firm ? "Založíte ho za minutu a zdarma." : "Pro absolventy kurzů Edu Partners. Berete si úkoly, které vám sednou, zkušenější kolega vám dá zpětnou vazbu a odměna se dělí podle hodin."}</p><Register firm={firm} demo={demo} /></main>;
@@ -58,14 +61,15 @@ export function NewPassword({ done }: { done: () => void }) {
 }
 
 export const SKILLS = ["Texty", "Technika webu", "Grafika", "Sociální sítě", "Analytika a data", "Obchod a komunikace"];
-export function ProfileFields({ v }: { v?: { course?: string | null; course_year?: number | null; skill?: string | null; hours_week?: number | null; wants_calls?: boolean; portfolio_url?: string | null } }) {
+export function ProfileFields({ v }: { v?: { course?: string | null; course_year?: number | null; skill?: string | null; hours_week?: number | null; wants_calls?: boolean; portfolio_url?: string | null; public_profile?: boolean } }) {
   return <><div className="two">
     <Field label="Absolvovaný kurz"><input name="course" required maxLength={160} defaultValue={v?.course ?? ""} placeholder="Specialista internetového obchodu" /></Field>
     <Field label="Rok"><input name="course_year" type="number" min={2011} max={2100} required defaultValue={v?.course_year ?? new Date().getFullYear()} /></Field>
     <Field label="Co vám jde nejlépe"><select name="skill" defaultValue={v?.skill ?? SKILLS[0]}>{SKILLS.map((s) => <option key={s}>{s}</option>)}</select></Field>
     <Field label="Hodin týdně"><input name="hours_week" type="number" min={0} max={60} required defaultValue={v?.hours_week ?? 5} /></Field></div>
     <Field label="Odkaz na ukázku práce" hint="Nepovinné, celá adresa včetně https://"><input name="portfolio_url" type="url" pattern="https?://.*" maxLength={300} defaultValue={v?.portfolio_url ?? ""} /></Field>
-    <label className="check"><input type="checkbox" name="wants_calls" defaultChecked={v?.wants_calls} /><span>Chci i oslovovat firmy</span></label></>;
+    <label className="check"><input type="checkbox" name="wants_calls" defaultChecked={v?.wants_calls} /><span>Chci i oslovovat firmy</span></label>
+    <label className="check"><input type="checkbox" name="public_profile" defaultChecked={v?.public_profile} /><span>Souhlasím se zveřejněním na stránce Lidé: jméno, kurz, co mi jde nejlépe a odkaz na práci. Nepovinné, kdykoli to vypnu v profilu.</span></label></>;
 }
 
 export function Onboarding() {
@@ -75,11 +79,12 @@ export function Onboarding() {
   if (!role) return <main className="gate"><h1>Kdo jste?</h1><div className="choices"><button onClick={() => setRole("klient")}>Firma, která chce být vidět</button><button onClick={() => setRole("absolvent")}>Absolvent kurzu, který chce praxi</button></div></main>;
   const firm = role === "klient";
   return <main className="gate"><h1>{firm ? "Poslední krok" : "Řekněte nám o sobě"}</h1>
-    <form onSubmit={async (e) => { const p = { ...read(e), role, audit, goal, terms_version: TERMS }; if (await run(() => api.call("aio_register", { p }))) clearSaved(); }}>
+    <form onSubmit={async (e) => { const p = { ...read(e), role, audit, goal, terms_version: TERMS }; if (await run(async () => { await api.call("aio_register", { p }); if (!firm) await api.call("aio_update_profile", { p }); })) clearSaved(); }}>
       {firm && <Field label="Firma"><input name="company" required minLength={2} maxLength={160} autoComplete="organization" /></Field>}
       <Field label="Jméno a příjmení"><input name="full_name" required minLength={2} maxLength={120} autoComplete="name" /></Field>
       <Field label="Telefon" hint={firm ? "Nepovinné. Zavoláme, jen když si něco vyberete." : undefined}><input name="phone" type="tel" maxLength={40} required={!firm} autoComplete="tel" /></Field>
       {firm ? <Field label="Web" hint="Pokud žádný nemáte, nechte prázdné."><input name="web" maxLength={300} defaultValue={web} /></Field> : <ProfileFields />}
+      {!firm && <label className="check"><input type="checkbox" name="certificate" required /><span>Absolvoval/a jsem kurz Edu Partners a mám z něj certifikát. Na požádání ho doložím.</span></label>}
       <label className="check"><input type="checkbox" name="consent" required /><span>{firm ? <>Jednám za firmu nebo jako podnikatel a souhlasím s <a href="#podminky" target="_blank">obchodními podmínkami</a>. Vím, že na zakázkách pracují absolventi, kteří získávají praxi.</> : <>Údaje klientů a jejich přístupy nikomu nepředám a použiju je jen pro práci na zakázce.</>}</span></label>
       <p className="meta">Jak s údaji zacházíme, najdete v <a href="#soukromi" target="_blank">ochraně osobních údajů</a>.</p>
       <button className="btn primary wide" disabled={busy}>{firm ? "Ukázat celý výsledek" : "Chci se zapojit"}</button></form>
