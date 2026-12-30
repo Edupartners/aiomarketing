@@ -63,24 +63,40 @@ export function NewPassword({ done }: { done: () => void }) {
     <Field label="Nové heslo" hint="Aspoň 10 znaků."><input name="password" type="password" minLength={10} required autoComplete="new-password" /></Field><Note m={msg} /><button className="btn primary wide">Uložit heslo</button></form></main>;
 }
 
+/** Fotku ořízne a zmenší už prohlížeč. Tím z ní zmizí i údaje o místě pořízení. */
+async function shrink(file: File) {
+  const img = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const s = Math.min(img.width, img.height), c = document.createElement("canvas"), x = c.getContext("2d")!;
+  c.width = c.height = 320; x.fillStyle = "#fff"; x.fillRect(0, 0, 320, 320); x.imageSmoothingQuality = "high";
+  x.drawImage(img, (img.width - s) / 2, (img.height - s) / 4, s, s, 0, 0, 320, 320); img.close();
+  for (const q of [0.75, 0.6, 0.45, 0.3]) { const out = c.toDataURL("image/jpeg", q); if (out.length <= 32000 || q === 0.3 && out.length <= 60000) return out; }
+  throw new Error();
+}
+function PhotoField({ value }: { value: string }) {
+  const [photo, setPhoto] = useState(value), [bad, setBad] = useState(false);
+  return <div className="photo">{photo && <img src={photo} alt="Vaše fotka" width="96" height="96" />}<input type="hidden" name="photo" value={photo} />
+    <div><Field label="Fotka" hint={bad ? "Tuhle fotku se nepodařilo načíst. Zkuste JPG nebo PNG." : "Nepovinné. Stačí z mobilu, ořízneme ji na čtverec."}><input type="file" accept="image/*" onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; try { setPhoto(await shrink(f)); setBad(false); } catch { setBad(true); } }} /></Field>
+      {photo && <button type="button" className="link" onClick={() => setPhoto("")}>Odebrat fotku</button>}</div></div>;
+}
+
 export const SKILLS = ["Texty", "Technika webu", "Grafika", "Sociální sítě", "Analytika a data", "Obchod a komunikace"];
-export function ProfileFields({ v }: { v?: { course?: string | null; course_year?: number | null; skill?: string | null; hours_week?: number | null; wants_calls?: boolean; portfolio_url?: string | null; public_profile?: boolean } }) {
-  return <><div className="two">
+export function ProfileFields({ v }: { v?: { course?: string | null; course_year?: number | null; skill?: string | null; hours_week?: number | null; wants_calls?: boolean; portfolio_url?: string | null; public_profile?: boolean; photo?: string | null } }) {
+  return <><PhotoField value={v?.photo ?? ""} /><div className="two">
     <Field label="Absolvovaný kurz"><input name="course" required maxLength={160} defaultValue={v?.course ?? ""} placeholder="Specialista internetového obchodu" /></Field>
     <Field label="Rok"><input name="course_year" type="number" min={2011} max={2100} required defaultValue={v?.course_year ?? new Date().getFullYear()} /></Field>
     <Field label="Co vám jde nejlépe"><select name="skill" defaultValue={v?.skill ?? SKILLS[0]}>{SKILLS.map((s) => <option key={s}>{s}</option>)}</select></Field>
     <Field label="Hodin týdně"><input name="hours_week" type="number" min={0} max={60} required defaultValue={v?.hours_week ?? 5} /></Field></div>
     <Field label="Odkaz na ukázku práce" hint="Nepovinné, celá adresa včetně https://"><input name="portfolio_url" type="url" pattern="https?://.*" maxLength={300} defaultValue={v?.portfolio_url ?? ""} /></Field>
     <label className="check"><input type="checkbox" name="wants_calls" defaultChecked={v?.wants_calls} /><span>Chci i oslovovat firmy</span></label>
-    <label className="check"><input type="checkbox" name="public_profile" defaultChecked={v?.public_profile} /><span>Souhlasím se zveřejněním na stránce Lidé: jméno, kurz, co mi jde nejlépe a odkaz na práci. Nepovinné, kdykoli to vypnu v profilu.</span></label></>;
+    <label className="check"><input type="checkbox" name="public_profile" defaultChecked={v?.public_profile} /><span>Souhlasím se zveřejněním na stránce Lidé: fotka, jméno, kurz, co mi jde nejlépe a odkaz na práci. Nepovinné, kdykoli to vypnu v profilu.</span></label></>;
 }
 
 /** Profil lektora, který hlídá kvalitu. Na webu se ukáže, až ho správce potvrdí jako garanta. */
 export function GarantFields({ v }: { v?: Profile }) {
-  return <><Field label="Váš obor" hint="Krátce, objeví se pod jménem."><input name="skill" required maxLength={80} defaultValue={v?.skill ?? ""} placeholder="Weby ve WordPressu" /></Field>
+  return <><PhotoField value={v?.photo ?? ""} /><Field label="Váš obor" hint="Krátce, objeví se pod jménem."><input name="skill" required maxLength={80} defaultValue={v?.skill ?? ""} placeholder="Weby ve WordPressu" /></Field>
     <Field label="Vaše zkušenosti" hint="Dvě až čtyři věty: co učíte, co jste dělali a pro koho. Nejvýš 700 znaků."><textarea name="bio" rows={5} required minLength={40} maxLength={700} defaultValue={v?.bio ?? ""} /></Field>
     <Field label="Váš web nebo LinkedIn" hint="Nepovinné, celá adresa včetně https://"><input name="portfolio_url" type="url" pattern="https?://.*" maxLength={300} defaultValue={v?.portfolio_url ?? ""} /></Field>
-    <label className="check"><input type="checkbox" name="public_profile" defaultChecked={v?.public_profile} /><span>Souhlasím se zveřejněním na stránce Lidé: jméno, obor, zkušenosti a odkaz. Kdykoli to vypnu v profilu.</span></label></>;
+    <label className="check"><input type="checkbox" name="public_profile" defaultChecked={v?.public_profile} /><span>Souhlasím se zveřejněním na stránce Lidé: fotka, jméno, obor, zkušenosti a odkaz. Kdykoli to vypnu v profilu.</span></label></>;
 }
 
 export function Onboarding() {
