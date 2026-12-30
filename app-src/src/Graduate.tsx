@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Empty, Field, Reveal, Section, hod, kc, read, useApp, den } from "./ui";
 import type { Share, Task } from "./types";
-import { ProfileFields } from "./Auth";
+import { GarantFields, ProfileFields } from "./Auth";
 import { Chat } from "./Client";
 
 export function TaskCard({ t }: { t: Task }) {
@@ -94,5 +94,5 @@ export function MyProfile() {
   const p = data.profile!;
   return <Section title="Můj profil"><form className="narrow" onSubmit={(e) => { const f = read(e); void run(() => api.call("aio_update_profile", { p: f }), "Profil je uložený."); }}>
     <div className="two"><Field label="Jméno a příjmení"><input name="full_name" required minLength={2} maxLength={120} defaultValue={p.full_name} /></Field><Field label="Telefon"><input name="phone" maxLength={40} defaultValue={p.phone ?? ""} /></Field></div>
-    <ProfileFields v={p} /><button className="btn primary" disabled={busy}>Uložit profil</button></form></Section>;
+    {p.garant ? <GarantFields v={p} /> : <ProfileFields v={p} />}<button className="btn primary" disabled={busy}>Uložit profil</button></form></Section>;
 }

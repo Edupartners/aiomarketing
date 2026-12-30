@@ -1,5 +1,5 @@
 export type Role = "absolvent" | "klient";
-export interface Profile { user_id: string; role: Role; status: "ceka" | "schvaleny" | "pozastaveny"; full_name: string; email: string; phone: string | null; course: string | null; course_year: number | null; skill: string | null; hours_week: number | null; wants_calls: boolean; portfolio_url: string | null; public_profile: boolean; created_at: string }
+export interface Profile { user_id: string; role: Role; status: "ceka" | "schvaleny" | "pozastaveny"; full_name: string; email: string; phone: string | null; course: string | null; course_year: number | null; skill: string | null; hours_week: number | null; wants_calls: boolean; portfolio_url: string | null; public_profile: boolean; garant: boolean; bio: string | null; created_at: string }
 export interface Client { id: string; user_id: string | null; company: string; web: string | null; contact_name: string | null; email: string | null; phone: string | null; note: string | null; goal: string | null; brought_by: string | null; created_at: string }
 export type Light = "ok" | "pozor" | "chyba";
 export interface AuditItem { key: string; title: string; status: Light; note: string }
@@ -16,13 +16,14 @@ export interface Lead { id: string; email: string; marketing: boolean; created_a
 export interface Check { id: string; url: string; score: number; created_at: string }
 export interface AdminNote { user_id: string; tags: string[]; note: string | null }
 export interface Share { user_id: string | null; full_name: string; hours: number; amount: number }
-export interface Data { uid: string; email: string; admin: boolean; meta: { role?: Role; audit?: string; web?: string; goal?: string }; profile: Profile | null; profiles: Profile[]; clients: Client[]; audits: Audit[]; documents: Doc[]; projects: Project[]; tasks: Task[]; time: TimeEntry[]; messages: Message[]; interests: Interest[]; leads: Lead[]; checks: Check[]; notes: AdminNote[]; team: Record<string, string> }
+export interface Data { uid: string; email: string; admin: boolean; meta: { role?: Role; garant?: boolean; audit?: string; web?: string; goal?: string }; profile: Profile | null; profiles: Profile[]; clients: Client[]; audits: Audit[]; documents: Doc[]; projects: Project[]; tasks: Task[]; time: TimeEntry[]; messages: Message[]; interests: Interest[]; leads: Lead[]; checks: Check[]; notes: AdminNote[]; team: Record<string, string> }
 export type Form = Record<string, string | number | boolean | null>;
 export interface Api {
   load(): Promise<Data | null>;
   call(fn: string, args: Record<string, unknown>): Promise<void>;
   shares(project: string): Promise<Share[]>;
   setStatus(user: string, status: Profile["status"]): Promise<void>;
+  setGarant(user: string, garant: boolean): Promise<void>;
   setProject(id: string, patch: Partial<Pick<Project, "status" | "ambassador" | "started_on" | "due_on">>): Promise<void>;
   saveNote(n: AdminNote): Promise<void>;
   audit(url: string): Promise<Run>;

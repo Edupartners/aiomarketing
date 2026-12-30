@@ -68,7 +68,7 @@ export function App() {
   const legal = tab === "podminky" ? <Podminky /> : tab === "soukromi" ? <Soukromi /> : null;
   const ready = !!data && (data.admin || !!data.profile), stopped = !!data && !data.admin && data.profile?.status === "pozastaveny";
   const waiting = !!data && !data.admin && data.profile?.status === "ceka", inside = ready && !stopped && !waiting && !recovery && !broken && !legal;
-  useEffect(() => { if (data || tab) document.title = `${tab === "podminky" ? "Obchodní podmínky" : tab === "soukromi" ? "Ochrana údajů" : inside ? current?.[1] : tab.startsWith("registrace") ? "Registrace" : "Registrace a přihlášení"} | AIOMARKETING.cz`; }, [data, current, tab, inside]);
+  useEffect(() => { if (data || tab) document.title = `${tab === "podminky" ? "Obchodní podmínky" : tab === "soukromi" ? "Ochrana údajů" : inside ? current?.[1] : tab.startsWith("registrace") || tab === "garant" ? "Registrace" : "Registrace a přihlášení"} | AIOMARKETING.cz`; }, [data, current, tab, inside]);
   // Stránky zevnitř aplikace (#specialiste, #profil…) vedou bez přihlášení na přihlášení
   const wantsLogin = !DEMO && tab !== "kontrola" && !(tab === "" && fromHome) && (tab !== "" || !!fromMail || known());
   const View = current?.[2];
@@ -86,10 +86,10 @@ export function App() {
           : broken ? <main className="gate"><h1>Nepodařilo se načíst data</h1><p>{broken}</p><button className="btn primary" onClick={load}>Zkusit znovu</button></main>
           : recovery ? <NewPassword done={() => { setRecovery(false); void load(); }} />
           : data === undefined ? <main className="gate"><p role="status">Načítám…</p></main>
-          : data === null ? (tab === "registrace" || tab === "registrace-firma" ? <RegisterPage firm={tab !== "registrace"} demo={DEMO} key={tab} /> : wantsLogin ? <Login from={fromMail} /> : <Start api={api} demo={DEMO} />)
+          : data === null ? (tab === "registrace" || tab === "registrace-firma" || tab === "garant" ? <RegisterPage firm={tab === "registrace-firma"} garant={tab === "garant"} demo={DEMO} key={tab} /> : wantsLogin ? <Login from={fromMail} /> : <Start api={api} demo={DEMO} />)
           : <AppCtx.Provider value={{ data, api, run, busy }}>
             {!ready ? <Onboarding /> : stopped ? <main className="gate"><h1>Účet je zrušený</h1><p>Pokud jde o omyl, napište na michal.micek@edu-partners.cz.</p></main>
-              : waiting ? <main className="gate"><h1>Jste na seznamu</h1><p>Děkujeme, {data.profile!.full_name}. Jakmile vás schválíme, uvidíte tady volné úkoly. Začínáme jednou zkušební zakázkou, takže to může chvíli trvat.</p><button className="btn" onClick={load}>Zkontrolovat znovu</button></main>
+              : waiting ? <main className="gate"><h1>Jste na seznamu</h1><p>Děkujeme, {data.profile!.full_name}. {data.profile!.bio ? "Profil garanta máme. Jakmile ho Michal Míček potvrdí, objeví se na stránce Lidé." : "Jakmile vás schválíme, uvidíte tady volné úkoly. Začínáme jednou zkušební zakázkou, takže to může chvíli trvat."}</p><button className="btn" onClick={load}>Zkontrolovat znovu</button></main>
               : <main className="page" key={current![0] + (id ?? "") + who}>{View && <View id={id} />}</main>}
           </AppCtx.Provider>}
         <footer className="foot"><p>Edu Partners s.r.o., IČO 28660757 · odpovídá Michal Míček</p><p><a href="#podminky">Obchodní podmínky</a><a href="#soukromi">Ochrana údajů</a><button className="link" onClick={openCookies}>Nastavení cookies</button>{!data && <a href="#registrace">Pro specialisty</a>}</p></footer>
