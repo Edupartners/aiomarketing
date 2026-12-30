@@ -55,7 +55,7 @@ export function Login({ from }: { from: string }) {
     <section><h2>Přihlášení</h2><p className="meta">Už účet mám. Platí i účet z micek.academy.</p>{form}<p className="meta"><a href="#kontrola">Chci jen zkontrolovat web</a></p></section></main>;
 }
 
-export const RegisterPage = ({ firm, garant, demo }: { firm: boolean; garant?: boolean; demo: boolean }) => <main className="gate"><h1>{firm ? "Účet pro firmu nebo podnikatele" : garant ? "Staňte se garantem kvality" : "Získejte praxi na skutečných zakázkách"}</h1><p>{firm ? "Založíte ho za minutu a zdarma." : garant ? "Pro lektory Edu Partners. Hlídáte, aby práce absolventů měla úroveň, a na webu představíte svůj obor." : "Pro absolventy kurzů Edu Partners. Berete si úkoly, které vám sednou, zkušenější kolega vám dá zpětnou vazbu a odměna se dělí podle hodin."}</p><Register firm={firm} garant={garant} demo={demo} /></main>;
+export const RegisterPage = ({ firm, garant, demo }: { firm: boolean; garant?: boolean; demo: boolean }) => <main className="gate"><h1>{firm ? "Účet pro firmu nebo podnikatele" : garant ? "Staňte se garantem kvality" : "Získejte praxi na skutečných zakázkách"}</h1><p>{firm ? "Založíte ho za minutu a zdarma." : garant ? "Pro lektory Edu Partners. Hlídáte, aby práce specialistů měla úroveň, a na webu představíte svůj obor." : "Pro specialisty z kurzů Edu Partners. Berete si úkoly, které vám sednou, zkušenější kolega vám dá zpětnou vazbu a odměna se dělí podle hodin."}</p><Register firm={firm} garant={garant} demo={demo} /></main>;
 
 export function NewPassword({ done }: { done: () => void }) {
   const [msg, setMsg] = useState<Msg>(null);

@@ -18,7 +18,7 @@ Služba společnosti Edu partners s.r.o., Raisova 889/5, 709 00 Ostrava, IČO 28
 
 ## Ceník (bez DPH)
 - Základní kontrola webu: zdarma, bez registrace
-- GEO Visible balíček: 10 000 Kč jednorázově, v ceně je vlastní specialista na 3 měsíce, hodina měsíčně. Asi 20 hodin práce po 500 Kč místo 1 500 Kč za hodinu, protože ji dělají absolventi v rámci praxe; při sazbě 1 500 Kč by šlo o 30 000 Kč
+- GEO Visible balíček: 10 000 Kč jednorázově, v ceně je vlastní specialista na 3 měsíce, hodina měsíčně. Asi 20 hodin práce po 500 Kč místo 1 500 Kč za hodinu, protože ji dělají certifikovaní specialisté v rámci praxe; při sazbě 1 500 Kč by šlo o 30 000 Kč
 - Měsíční report z Google Analytics: ke GEO Visible balíčku 6 měsíců zdarma, potom 199 Kč měsíčně, bez automatického prodloužení. Nastavení Google Analytics je v ceně balíčku. Úpravy webu 500 Kč za hodinu
 - Jednoduchý web: od 14 900 Kč jednorázově
 - Doplňky: samostatné nastavení Google Analytics bez balíčku 2 500 Kč, SEO od 7 500 Kč, profil na sociální síti 1 500 Kč, texty a grafika 500 Kč za hodinu
@@ -33,7 +33,7 @@ Služba společnosti Edu partners s.r.o., Raisova 889/5, 709 00 Ostrava, IČO 28
 
 ## Podmínky
 - Web i doména patří klientovi jako objednateli.
-- Služby slouží i k získání praxe absolventů, dodání a opravy proto mohou trvat déle. Za výsledek odpovídá Edu Partners s.r.o.
+- Služby slouží i k získání praxe specialistů, dodání a opravy proto mohou trvat déle. Za výsledek odpovídá Edu Partners s.r.o.
 - Obchodní podmínky: https://aiomarketing.cz/app/#podminky
 
 ## Reference
@@ -44,7 +44,7 @@ Služba společnosti Edu partners s.r.o., Raisova 889/5, 709 00 Ostrava, IČO 28
 - Nezaručuje, že firmu doporučí ChatGPT nebo jiný AI asistent. Zajišťuje úplné a pravdivé informace a měření.
 
 ## Lidé
-- Absolventi kurzů Edu Partners: https://aiomarketing.cz/lide/
+- Specialisté a garanti Edu Partners: https://aiomarketing.cz/lide/
 
 ## Kontakt
 - Michal Míček, zakladatel
