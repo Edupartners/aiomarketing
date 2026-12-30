@@ -326,14 +326,3 @@ html { scroll-padding-top: 80px; }
 .why { margin-top: 28px; padding: clamp(22px, 3vw, 34px); border: 1px solid var(--ink); display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); gap: 14px 40px; }
 .why h3 { font-size: 24px; line-height: 1.25; } .why p { margin: 0; color: var(--ink-2); }
 @media (max-width: 760px) { .why { grid-template-columns: minmax(0, 1fr); } }
-
-/* Políčko pro kontrolu webu: jemné žluté orámování, při psaní sytější */
-.hero .check input { border-color: #f2cf3a; }
-.hero .check input:focus { border-color: #d9b100; outline: none; }
-.hero .check div { box-shadow: 0 0 0 5px rgba(255, 225, 77, .32); }
-.hero .check div:focus-within { box-shadow: 0 0 0 5px rgba(255, 225, 77, .6); }
-@media (max-width: 760px) {
-  .hero .check div, .hero .check div:focus-within { box-shadow: none; }
-  .hero .check input { box-shadow: 0 0 0 4px rgba(255, 225, 77, .32); }
-  .hero .check input:focus { box-shadow: 0 0 0 4px rgba(255, 225, 77, .6); }
-}
