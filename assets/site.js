@@ -94,14 +94,14 @@
     if (!/^https?:\/\//i.test(url || '')) return;
     var a = document.createElement('a'); a.href = url; a.rel = 'nofollow noopener'; a.textContent = text; li.appendChild(a);
   }
-  function fill(id, name, make) {
+  function fill(id, people, make) {
     var list = document.getElementById(id);
-    if (list) rpc(name).then(function (r) { return r.ok ? r.json() : []; }).then(function (people) {
-      if (!people.length) return;
-      people.forEach(function (p) { list.appendChild(make(p)); });
-      list.hidden = false; var wait = document.getElementById(id.replace('seznam', 'zatim')); if (wait) wait.hidden = true;
-    }).catch(function () {});
+    if (!list || !people.length) return;
+    people.forEach(function (p) { list.appendChild(make(p)); });
+    list.hidden = false; var wait = document.getElementById(id.replace('seznam', 'zatim')); if (wait) wait.hidden = true;
   }
-  fill('garanti-seznam', 'aio_garanti', function (p) { var li = person(p, [p.skill, p.bio]); link(li, p.portfolio_url, 'Víc o garantovi'); return li; });
-  fill('absolventi-seznam', 'aio_people', function (p) { var li = person(p, [p.skill, [p.course, p.course_year].filter(Boolean).join(', ')]); link(li, p.portfolio_url, 'Ukázka práce'); return li; });
+  if (document.getElementById('garanti-seznam')) rpc('aio_lide').then(function (r) { return r.ok ? r.json() : []; }).then(function (people) {
+    fill('garanti-seznam', people.filter(function (p) { return p.garant; }), function (p) { var li = person(p, [p.skill, p.bio]); link(li, p.portfolio_url, 'Víc o garantovi'); return li; });
+    fill('absolventi-seznam', people.filter(function (p) { return !p.garant; }), function (p) { var li = person(p, [p.skill, [p.course, p.course_year].filter(Boolean).join(', ')]); link(li, p.portfolio_url, 'Ukázka práce'); return li; });
+  }).catch(function () {});
 })();
