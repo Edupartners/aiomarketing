@@ -29,7 +29,7 @@ function tabs(d: Data): Tab[] {
   if (d.profile?.role === "klient") return [["prehled", "Přehled", ClientHome], ["navstevnost", "Návštěvnost", ClientReports], ["zpravy", "Zprávy", ClientChat]];
   return [["prehled", "Zakázky", Overview], ["prace", "Moje práce", MyWork], ["firmy", "Firmy", Leads], ["profil", "Profil", MyProfile]];
 }
-const DEMO_LABEL: Record<DemoWho, string> = { firma: "Nová firma", klient: "Klient", absolvent: "Absolvent", spravce: "Vy (správce)" };
+const DEMO_LABEL: Record<DemoWho, string> = { firma: "Nová firma", klient: "Klient", absolvent: "Specialista", spravce: "Vy (správce)" };
 
 export function App() {
   const [data, setData] = useState<Data | null | undefined>(undefined);
