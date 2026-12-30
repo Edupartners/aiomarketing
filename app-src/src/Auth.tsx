@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { track } from "./Cookies";
 import { sb } from "./supabase";
 import { Field, read, useApp } from "./ui";
 import type { Role } from "./types";
@@ -27,6 +28,7 @@ export function Register({ firm, saved, demo }: { firm: boolean; saved?: Saved |
     const { data, error } = await sb.auth.signUp({ email: String(f.email), password: String(f.password), options: { emailRedirectTo: back(), data: { app: "aio", role: firm ? "klient" : "absolvent", audit: saved?.run.id, web: saved?.run.url, goal: saved?.goal } } });
     setBusy(false);
     if (error) return setMsg({ bad: true, text: cesky(error.message) });
+    track("sign_up", { method: firm ? "firma" : "specialista" });
     if (!data.session) setSent(true);
   }}>
     <Field label="E-mail"><input name="email" type="email" required autoComplete="email" /></Field>

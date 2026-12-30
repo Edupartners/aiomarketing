@@ -1,4 +1,42 @@
 (function () {
+  // Google Analytics se načte až po souhlasu. Volba platí i v aplikaci (stejný klíč).
+  var GA = 'G-0ED2JP4BJ0', VOLBA = 'aio-cookies';
+  function saved() { try { return localStorage.getItem(VOLBA); } catch (e) { return null; } }
+  function startGa() {
+    if (document.getElementById('ga')) return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', GA, { allow_google_signals: false, allow_ad_personalization_signals: false });
+    var s = document.createElement('script'); s.id = 'ga'; s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA; document.head.appendChild(s);
+  }
+  function choose(v) {
+    var before = saved(), bar = document.getElementById('cookies');
+    try { localStorage.setItem(VOLBA, v); } catch (e) { /* bez úložiště se lišta příště ukáže znovu */ }
+    if (bar) bar.remove();
+    if (v === 'mereni') startGa();
+    else if (before === 'mereni') {
+      document.cookie.split('; ').forEach(function (c) {
+        var n = c.split('=')[0];
+        if (n.indexOf('_ga') === 0) [location.hostname, '.' + location.hostname].forEach(function (d) { document.cookie = n + '=; Max-Age=0; path=/; domain=' + d; });
+      });
+      location.reload();
+    }
+  }
+  function showBar() {
+    if (document.getElementById('cookies')) return;
+    var bar = document.createElement('section');
+    bar.id = 'cookies'; bar.className = 'cookies'; bar.setAttribute('aria-label', 'Cookies');
+    bar.innerHTML = '<p><strong>Můžeme měřit návštěvnost?</strong> Zjistíme, co na webu lidi zajímá. Bez vašeho souhlasu nic neměříme. <a href="/app/#soukromi">Víc o údajích</a></p><div><button type="button" class="btn">Jen nezbytné</button><button type="button" class="btn">Povolit měření</button></div>';
+    var b = bar.querySelectorAll('button');
+    b[0].addEventListener('click', function () { choose('nezbytne'); });
+    b[1].addEventListener('click', function () { choose('mereni'); });
+    document.body.appendChild(bar);
+  }
+  if (saved() === 'mereni') startGa(); else if (!saved()) showBar();
+  document.querySelectorAll('[data-cookies]').forEach(function (b) { b.addEventListener('click', showBar); });
+
   function track(name) {
     if (typeof window.gtag === 'function') window.gtag('event', name);
   }

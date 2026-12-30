@@ -2,13 +2,20 @@ import { useEffect, useState } from "react";
 const KEY = "aio-cookies", GA = import.meta.env.VITE_GA_ID as string | undefined;
 const saved = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 
+/** Do měření pouštíme jen adresu a značky kampaní, ne přihlašovací kódy z e-mailu ani zadaný web. */
+function cleanUrl() {
+  const q = new URLSearchParams([...new URLSearchParams(location.search)].filter(([k]) => k.startsWith("utm_") || k === "gclid")).toString();
+  return location.origin + location.pathname + (q ? "?" + q : "");
+}
+export const track = (name: string, data: Record<string, string> = {}) => (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.("event", name, data);
+
 /** Google Analytics se načte až po souhlasu. Bez VITE_GA_ID se neměří nic a lišta jen informuje. */
 function startGa() {
   if (!GA || document.getElementById("ga")) return;
   const w = window as unknown as { dataLayer: unknown[]; gtag: (...a: unknown[]) => void };
   w.dataLayer = w.dataLayer ?? [];
   w.gtag = function () { w.dataLayer.push(arguments); };
-  w.gtag("js", new Date()); w.gtag("config", GA);
+  w.gtag("js", new Date()); w.gtag("config", GA, { page_location: cleanUrl(), allow_google_signals: false, allow_ad_personalization_signals: false });
   const s = document.createElement("script"); s.id = "ga"; s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA; document.head.append(s);
 }
 
