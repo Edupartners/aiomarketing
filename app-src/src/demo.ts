@@ -10,7 +10,7 @@ const now = Date.now();
 const ago = (d: number) => new Date(now - d * 864e5).toISOString();
 let n = 100;
 const id = () => "x" + n++;
-const person = (user_id: string, full_name: string, x: Partial<Profile>): Profile => ({ user_id, full_name, role: "absolvent", status: "schvaleny", email: `${user_id}@ukazka.cz`, phone: null, course: "Specialista internetového obchodu", course_year: 2026, skill: "Texty", hours_week: 5, wants_calls: false, portfolio_url: null, public_profile: false, created_at: ago(5), ...x });
+const person = (user_id: string, full_name: string, x: Partial<Profile>): Profile => ({ user_id, full_name, role: "absolvent", status: "schvaleny", email: `${user_id}@ukazka.cz`, phone: null, course: "Specialista internetového obchodu", course_year: 2026, skill: "Texty", hours_week: 5, wants_calls: false, portfolio_url: null, public_profile: false, garant: false, bio: null, created_at: ago(5), ...x });
 
 const ITEMS: AuditItem[] = [
   { key: "pristup", status: "ok", title: "Dostane se umělá inteligence na váš web?", note: "Ano, nic jí v tom nebrání." },
@@ -137,6 +137,7 @@ export const demoApi: Api = {
     const sum = Object.values(by).reduce((a, b) => a + b, 0);
     return Object.entries(by).filter(([, h]) => h > 0).map(([user_id, hours]) => ({ user_id, full_name: db.profiles.find((x) => x.user_id === user_id)!.full_name, hours, amount: Math.round((p.price * p.people_pct * hours) / sum) / 100 }));
   },
+  async setGarant(user, garant) { Object.assign(db.profiles.find((p) => p.user_id === user)!, garant ? { garant, status: "schvaleny" } : { garant }); },
   async setStatus(user, status) { db.profiles.find((p) => p.user_id === user)!.status = status; },
   async saveNote(n) { db.notes = [...db.notes.filter((x) => x.user_id !== n.user_id), n]; },
   async setProject(i, patch) { Object.assign(db.projects.find((p) => p.id === i)!, patch); },

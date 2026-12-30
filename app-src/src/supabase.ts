@@ -39,6 +39,8 @@ export const liveApi: Api = {
     return data ?? [];
   },
   async setStatus(user, status) { fail((await sb.from("aio_profiles").update({ status }).eq("user_id", user)).error); },
+  // Garant má zároveň přístup do aplikace, takže ho povýšení rovnou schválí
+  async setGarant(user, garant) { fail((await sb.from("aio_profiles").update(garant ? { garant, status: "schvaleny" } : { garant }).eq("user_id", user)).error); },
   async saveNote(n) { fail((await sb.from("aio_admin_notes").upsert({ ...n, updated_at: new Date().toISOString() })).error); },
   async setProject(id, patch) { fail((await sb.from("aio_projects").update(patch).eq("id", id)).error); },
   async audit(url) {

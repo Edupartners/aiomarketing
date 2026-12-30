@@ -2,7 +2,7 @@ import { useState } from "react";
 import { track } from "./Cookies";
 import { sb } from "./supabase";
 import { Field, read, useApp } from "./ui";
-import type { Role } from "./types";
+import type { Profile, Role } from "./types";
 import { TERMS } from "./Legal";
 import { clearSaved, loadSaved, type Saved } from "./Start";
 
@@ -18,17 +18,17 @@ const back = () => window.location.origin + window.location.pathname;
 type Msg = { bad: boolean; text: string } | null;
 const Note = ({ m }: { m: Msg }) => m && <p role={m.bad ? "alert" : "status"} className={m.bad ? "note bad" : "note"}>{m.text}</p>;
 
-export function Register({ firm, saved, demo }: { firm: boolean; saved?: Saved | null; demo?: boolean }) {
+export function Register({ firm, garant, saved, demo }: { firm: boolean; garant?: boolean; saved?: Saved | null; demo?: boolean }) {
   const [msg, setMsg] = useState<Msg>(null), [busy, setBusy] = useState(false), [sent, setSent] = useState(false);
   if (sent) return <div className="note"><strong>Podívejte se do e-mailu</strong><br />Poslali jsme vám odkaz k potvrzení. Otevřít ho můžete i na mobilu. Potom se <a href="#prihlaseni">přihlaste</a>. Pokud už u nás nebo na micek.academy účet máte, e-mail nepřijde a stačí se přihlásit.</div>;
   return <form onSubmit={async (e) => {
     const f = read(e);
     if (demo) return setMsg({ bad: false, text: "V ukázce se účet nezakládá. Nahoře přepněte na „Klient“ a uvidíte, co následuje." });
     setBusy(true); setMsg(null);
-    const { data, error } = await sb.auth.signUp({ email: String(f.email), password: String(f.password), options: { emailRedirectTo: back(), data: { app: "aio", role: firm ? "klient" : "absolvent", audit: saved?.run.id, web: saved?.run.url, goal: saved?.goal } } });
+    const { data, error } = await sb.auth.signUp({ email: String(f.email), password: String(f.password), options: { emailRedirectTo: back(), data: { app: "aio", role: firm ? "klient" : "absolvent", garant: garant || undefined, audit: saved?.run.id, web: saved?.run.url, goal: saved?.goal } } });
     setBusy(false);
     if (error) return setMsg({ bad: true, text: cesky(error.message) });
-    track("sign_up", { method: firm ? "firma" : "specialista" });
+    track("sign_up", { method: firm ? "firma" : garant ? "garant" : "specialista" });
     if (!data.session) setSent(true);
   }}>
     <Field label="E-mail"><input name="email" type="email" required autoComplete="email" /></Field>
@@ -55,7 +55,7 @@ export function Login({ from }: { from: string }) {
     <section><h2>Přihlášení</h2><p className="meta">Už účet mám. Platí i účet z micek.academy.</p>{form}<p className="meta"><a href="#kontrola">Chci jen zkontrolovat web</a></p></section></main>;
 }
 
-export const RegisterPage = ({ firm, demo }: { firm: boolean; demo: boolean }) => <main className="gate"><h1>{firm ? "Účet pro firmu nebo podnikatele" : "Získejte praxi na skutečných zakázkách"}</h1><p>{firm ? "Založíte ho za minutu a zdarma." : "Pro absolventy kurzů Edu Partners. Berete si úkoly, které vám sednou, zkušenější kolega vám dá zpětnou vazbu a odměna se dělí podle hodin."}</p><Register firm={firm} demo={demo} /></main>;
+export const RegisterPage = ({ firm, garant, demo }: { firm: boolean; garant?: boolean; demo: boolean }) => <main className="gate"><h1>{firm ? "Účet pro firmu nebo podnikatele" : garant ? "Staňte se garantem kvality" : "Získejte praxi na skutečných zakázkách"}</h1><p>{firm ? "Založíte ho za minutu a zdarma." : garant ? "Pro lektory Edu Partners. Hlídáte, aby práce absolventů měla úroveň, a na webu představíte svůj obor." : "Pro absolventy kurzů Edu Partners. Berete si úkoly, které vám sednou, zkušenější kolega vám dá zpětnou vazbu a odměna se dělí podle hodin."}</p><Register firm={firm} garant={garant} demo={demo} /></main>;
 
 export function NewPassword({ done }: { done: () => void }) {
   const [msg, setMsg] = useState<Msg>(null);
@@ -75,21 +75,30 @@ export function ProfileFields({ v }: { v?: { course?: string | null; course_year
     <label className="check"><input type="checkbox" name="public_profile" defaultChecked={v?.public_profile} /><span>Souhlasím se zveřejněním na stránce Lidé: jméno, kurz, co mi jde nejlépe a odkaz na práci. Nepovinné, kdykoli to vypnu v profilu.</span></label></>;
 }
 
+/** Profil lektora, který hlídá kvalitu. Na webu se ukáže, až ho správce potvrdí jako garanta. */
+export function GarantFields({ v }: { v?: Profile }) {
+  return <><Field label="Váš obor" hint="Krátce, objeví se pod jménem."><input name="skill" required maxLength={80} defaultValue={v?.skill ?? ""} placeholder="Weby ve WordPressu" /></Field>
+    <Field label="Vaše zkušenosti" hint="Dvě až čtyři věty: co učíte, co jste dělali a pro koho. Nejvýš 700 znaků."><textarea name="bio" rows={5} required minLength={40} maxLength={700} defaultValue={v?.bio ?? ""} /></Field>
+    <Field label="Váš web nebo LinkedIn" hint="Nepovinné, celá adresa včetně https://"><input name="portfolio_url" type="url" pattern="https?://.*" maxLength={300} defaultValue={v?.portfolio_url ?? ""} /></Field>
+    <label className="check"><input type="checkbox" name="public_profile" defaultChecked={v?.public_profile} /><span>Souhlasím se zveřejněním na stránce Lidé: jméno, obor, zkušenosti a odkaz. Kdykoli to vypnu v profilu.</span></label></>;
+}
+
 export function Onboarding() {
   const { run, api, data, busy } = useApp();
   const m = data.meta, saved = loadSaved(), audit = saved?.run.id ?? m.audit ?? null, web = saved?.run.url ?? m.web ?? "", goal = saved?.goal ?? m.goal ?? null;
-  const [role, setRole] = useState<Role | null>(m.role ?? (audit ? "klient" : null));
-  if (!role) return <main className="gate"><h1>Kdo jste?</h1><div className="choices"><button onClick={() => setRole("klient")}>Firma nebo podnikatel, který chce být vidět</button><button onClick={() => setRole("absolvent")}>Specialista Edu Partners, který chce praxi</button></div></main>;
+  const [garant, setGarant] = useState(m.garant === true || location.hash === "#garant");
+  const [role, setRole] = useState<Role | null>(location.hash === "#garant" ? "absolvent" : m.role ?? (audit ? "klient" : null));
+  if (!role) return <main className="gate"><h1>Kdo jste?</h1><div className="choices"><button onClick={() => setRole("klient")}>Firma nebo podnikatel, který chce být vidět</button><button onClick={() => { setGarant(false); setRole("absolvent"); }}>Specialista Edu Partners, který chce praxi</button><button onClick={() => { setGarant(true); setRole("absolvent"); }}>Lektor Edu Partners, který bude hlídat kvalitu</button></div></main>;
   const firm = role === "klient";
-  return <main className="gate"><h1>{firm ? "Poslední krok" : "Řekněte nám o sobě"}</h1>
+  return <main className="gate"><h1>{firm ? "Poslední krok" : garant ? "Váš profil garanta" : "Řekněte nám o sobě"}</h1>
     <form onSubmit={async (e) => { const p = { ...read(e), role, audit, goal, terms_version: TERMS }; if (await run(async () => { await api.call("aio_register", { p }); if (!firm) await api.call("aio_update_profile", { p }); })) clearSaved(); }}>
       {firm && <Field label="Firma"><input name="company" required minLength={2} maxLength={160} autoComplete="organization" /></Field>}
       <Field label="Jméno a příjmení"><input name="full_name" required minLength={2} maxLength={120} autoComplete="name" /></Field>
       <Field label="Telefon" hint={firm ? "Nepovinné. Zavoláme, jen když si něco vyberete." : undefined}><input name="phone" type="tel" maxLength={40} required={!firm} autoComplete="tel" /></Field>
-      {firm ? <Field label="Web" hint="Pokud žádný nemáte, nechte prázdné."><input name="web" maxLength={300} defaultValue={web} /></Field> : <ProfileFields />}
-      {!firm && <label className="check"><input type="checkbox" name="certificate" required /><span>Absolvoval/a jsem kurz Edu Partners a mám z něj certifikát. Na požádání ho doložím.</span></label>}
+      {firm ? <Field label="Web" hint="Pokud žádný nemáte, nechte prázdné."><input name="web" maxLength={300} defaultValue={web} /></Field> : garant ? <GarantFields /> : <ProfileFields />}
+      {!firm && !garant && <label className="check"><input type="checkbox" name="certificate" required /><span>Absolvoval/a jsem kurz Edu Partners a mám z něj certifikát. Na požádání ho doložím.</span></label>}
       <label className="check"><input type="checkbox" name="consent" required /><span>{firm ? <>Jednám za firmu nebo jako podnikatel a souhlasím s <a href="#podminky" target="_blank">obchodními podmínkami</a>. Vím, že na zakázkách pracují absolventi, kteří získávají praxi.</> : <>Údaje klientů a jejich přístupy nikomu nepředám a použiju je jen pro práci na zakázce.</>}</span></label>
       <p className="meta">Jak s údaji zacházíme, najdete v <a href="#soukromi" target="_blank">ochraně osobních údajů</a>.</p>
-      <button className="btn primary wide" disabled={busy}>{firm ? "Ukázat celý výsledek" : "Chci se zapojit"}</button></form>
-    <p><button className="link" onClick={() => setRole(null)}>{firm ? "Nejsem firma ani podnikatel" : "Nejsem specialista"}</button></p></main>;
+      <button className="btn primary wide" disabled={busy}>{firm ? "Ukázat celý výsledek" : garant ? "Odeslat profil" : "Chci se zapojit"}</button></form>
+    <p><button className="link" onClick={() => setRole(null)}>{firm ? "Nejsem firma ani podnikatel" : garant ? "Nejsem lektor" : "Nejsem specialista"}</button></p></main>;
 }

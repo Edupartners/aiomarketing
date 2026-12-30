@@ -337,3 +337,11 @@ html { scroll-padding-top: 80px; }
   .cookies p { margin: 0; } .cookies div { flex-wrap: nowrap; } .cookies .btn { padding: 11px 16px; white-space: nowrap; }
 }
 @media (max-width: 760px) { .cookies { left: 10px; right: 10px; bottom: 10px; padding: 14px; } .cookies p { margin-bottom: 10px; } .cookies div { flex-wrap: nowrap; } .cookies .btn { flex: 1; width: auto; padding: 13px 6px; text-align: center; white-space: nowrap; } }
+
+/* Garanti pod hlavním garantem: malý portrét vlevo, text vpravo */
+.team[hidden] { display: none; }
+.team.garanti { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 48px; margin-top: clamp(40px, 5vw, 64px); padding-top: clamp(32px, 4vw, 48px); border-top: 1px solid var(--ink); }
+.garanti li { position: relative; padding-left: 144px; min-height: 120px; }
+.team.garanti img, .team.garanti .ini { position: absolute; left: 0; top: 0; width: 120px; height: 120px; margin: 0; } .team.garanti .ini { font-size: 34px; }
+.garanti a { display: inline-block; margin-top: 8px; font-size: 15px; }
+@media (max-width: 760px) { .team.garanti { grid-template-columns: minmax(0, 1fr); } .garanti li { padding-left: 100px; min-height: 80px; } .team.garanti img, .team.garanti .ini { width: 80px; height: 80px; } .team.garanti .ini { font-size: 24px; } }

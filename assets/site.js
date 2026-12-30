@@ -81,22 +81,27 @@
     rpc('aio_lead', { p_email: email.value.trim(), p_marketing: form.elements.marketing.checked }).then(give, give);
   });
 
-  var list = document.getElementById('absolventi-seznam');
-  if (list) rpc('aio_people').then(function (r) { return r.ok ? r.json() : []; }).then(function (people) {
-    if (!people.length) return;
-    people.forEach(function (p) {
-      var li = document.createElement('li'), h = document.createElement('h3'), s = document.createElement('p'), c = document.createElement('p');
-      h.textContent = p.full_name; s.className = 'focus'; s.textContent = p.skill || '';
-      c.textContent = [p.course, p.course_year].filter(Boolean).join(', ');
-      var f = document.createElement(p.photo ? 'img' : 'span');
-      if (p.photo) { f.src = p.photo; f.alt = p.full_name; f.width = f.height = 320; }
-      else { f.className = 'ini'; f.setAttribute('aria-hidden', 'true'); f.textContent = p.full_name.split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase(); }
-      li.append(f, h, s, c);
-      if (/^https?:\/\//i.test(p.portfolio_url || '')) {
-        var a = document.createElement('a'); a.href = p.portfolio_url; a.rel = 'nofollow noopener'; a.textContent = 'Ukázka práce'; li.appendChild(a);
-      }
-      list.appendChild(li);
-    });
-    list.hidden = false; document.getElementById('absolventi-zatim').hidden = true;
-  }).catch(function () {});
+  function person(p, lines) {
+    var li = document.createElement('li'), h = document.createElement('h3'), f = document.createElement(p.photo ? 'img' : 'span');
+    h.textContent = p.full_name;
+    if (p.photo) { f.src = p.photo; f.alt = p.full_name; f.width = f.height = 320; }
+    else { f.className = 'ini'; f.setAttribute('aria-hidden', 'true'); f.textContent = p.full_name.split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase(); }
+    li.append(f, h);
+    lines.forEach(function (t, i) { if (!t) return; var d = document.createElement('p'); d.textContent = t; if (!i) d.className = 'focus'; li.appendChild(d); });
+    return li;
+  }
+  function link(li, url, text) {
+    if (!/^https?:\/\//i.test(url || '')) return;
+    var a = document.createElement('a'); a.href = url; a.rel = 'nofollow noopener'; a.textContent = text; li.appendChild(a);
+  }
+  function fill(id, name, make) {
+    var list = document.getElementById(id);
+    if (list) rpc(name).then(function (r) { return r.ok ? r.json() : []; }).then(function (people) {
+      if (!people.length) return;
+      people.forEach(function (p) { list.appendChild(make(p)); });
+      list.hidden = false; var wait = document.getElementById(id.replace('seznam', 'zatim')); if (wait) wait.hidden = true;
+    }).catch(function () {});
+  }
+  fill('garanti-seznam', 'aio_garanti', function (p) { var li = person(p, [p.skill, p.bio]); link(li, p.portfolio_url, 'Víc o garantovi'); return li; });
+  fill('absolventi-seznam', 'aio_people', function (p) { var li = person(p, [p.skill, [p.course, p.course_year].filter(Boolean).join(', ')]); link(li, p.portfolio_url, 'Ukázka práce'); return li; });
 })();
