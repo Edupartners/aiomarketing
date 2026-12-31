@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Due, Empty, Field, Reveal, Section, den, iso, late, hod, href, kc, read, useApp } from "./ui";
 import type { Client, Data, Profile } from "./types";
 import { Chat, Docs } from "./Client";
-import { AddFirm, Shares, TaskCard } from "./Graduate";
+import { AddFirm, Invite, Shares, TaskCard } from "./Graduate";
 import { SKILLS } from "./Auth";
 import { Barometer, Findings, History } from "./Start";
 import { SERVICES } from "./services";
@@ -64,26 +64,6 @@ export function Clients({ id }: { id?: string }) {
       : <Empty>{data.clients.length ? "Nic takového tu není." : "Zatím žádná firma. Přibude registrací, nebo ji zapíšete tady."}</Empty>}</Section>;
 }
 
-/** Účet si firma zakládá sama: heslo zná jen ona a sama potvrdí podmínky. Spojí se podle ověřeného e-mailu. */
-function Invite({ c }: { c: Client }) {
-  const { run } = useApp();
-  if (!c.email) return <p className="meta">Firma nemá účet. Doplňte její e-mail a půjde pozvat.</p>;
-  const text = `Dobrý den,
-
-připravili jsme vám účet v AIO marketing. Uvidíte v něm, jak pokračuje práce na vašem webu, najdete tam soubory a můžete nám psát.
-
-1. Otevřete https://aiomarketing.cz/app/#registrace-firma
-2. Zaregistrujte se e-mailem ${c.email}. Na jiný e-mail by se účet s vaší zakázkou nespojil.
-3. Potvrďte odkaz, který vám přijde do e-mailu.
-
-Kdybyste si nevěděli rady, zavolejte na 606 663 826.
-
-Michal Míček
-Edu Partners`;
-  return <><p className="meta">Firma nemá účet. Pracovat můžete i bez něj. Až se zaregistruje s e-mailem {c.email}, uvidí tu své zakázky, kontrolu webu, soubory i zprávy.</p>
-    <p className="filters"><a className="btn" href={`mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent("Váš účet v AIO marketing")}&body=${encodeURIComponent(text)}`}>Napsat pozvánku</a><button type="button" className="btn" onClick={() => run(() => navigator.clipboard.writeText(text), "Pozvánka je zkopírovaná.")}>Zkopírovat pozvánku</button></p></>;
-}
-
 function ClientDetail({ c }: { c: Client }) {
   const { data, api, run, busy } = useApp();
   const audits = data.audits.filter((a) => a.client_id === c.id), a = audits[0], wants = data.interests.filter((i) => i.client_id === c.id), web = a?.url ?? c.web, orders = data.projects.filter((p) => p.client_id === c.id);
@@ -92,7 +72,7 @@ function ClientDetail({ c }: { c: Client }) {
     <Section title={c.company} side={<span className={"tag " + stage(data, c)[0]}>{stage(data, c)[1]}</span>}>
       <dl className="info">{([["Kontakt", c.contact_name], ["E-mail", c.email && <a href={"mailto:" + c.email}>{c.email}</a>], ["Telefon", c.phone && <a href={"tel:" + c.phone.replace(/\s/g, "")}>{c.phone}</a>], ["Web", c.web && <a href={href(c.web)} target="_blank" rel="noreferrer">{c.web.replace(/^https?:\/\//, "")}</a>], ["Trápí ho", c.goal], ["Přivedl", data.profiles.find((p) => p.user_id === c.brought_by)?.full_name], ["Poznámka", c.note]] as const).filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       {owner ? <p>{owner.status === "pozastaveny" ? <><span className="tag pozastaveny">Účet je zrušený</span> <button className="link" disabled={busy} onClick={() => run(() => api.setStatus(owner.user_id, "schvaleny"), "Účet je obnovený.")}>Obnovit účet</button></> : <Reveal label="Zrušit účet" link>{(close) => <><p>Firma se do portálu nedostane. Údaje zůstanou a účet můžete obnovit.</p><button className="btn danger" disabled={busy} onClick={async () => { if (await run(() => api.setStatus(owner.user_id, "pozastaveny"), "Účet je zrušený.")) close(); }}>Ano, zrušit účet</button></>}</Reveal>}</p> : <Invite c={c} />}
-      <Reveal label="Upravit údaje" link>{(close) => <form onSubmit={async (e) => { if (await run(() => api.setClient(c.id, read(e)), "Údaje jsou uložené.")) close(); }}>
+      <Reveal label="Upravit údaje firmy">{(close) => <form onSubmit={async (e) => { if (await run(() => api.setClient(c.id, read(e)), "Údaje jsou uložené.")) close(); }}>
         <div className="two"><Field label="Firma"><input name="company" required minLength={2} maxLength={160} defaultValue={c.company} /></Field><Field label="Web"><input name="web" maxLength={300} defaultValue={c.web ?? ""} /></Field>
           <Field label="Kontaktní osoba"><input name="contact_name" maxLength={120} defaultValue={c.contact_name ?? ""} /></Field>{!c.user_id && <Field label="E-mail" hint="Podle něj se firma spojí s účtem."><input name="email" type="email" maxLength={200} defaultValue={c.email ?? ""} /></Field>}<Field label="Telefon"><input name="phone" type="tel" maxLength={40} defaultValue={c.phone ?? ""} /></Field></div>
         <Field label="Poznámka" hint="S účtem ji může vidět i firma, nic soukromého sem nepište."><textarea name="note" rows={3} maxLength={2000} defaultValue={c.note ?? ""} /></Field><button className="btn primary" disabled={busy}>Uložit údaje</button></form>}</Reveal>
