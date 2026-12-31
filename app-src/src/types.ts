@@ -24,6 +24,7 @@ export interface Api {
   shares(project: string): Promise<Share[]>;
   setStatus(user: string, status: Profile["status"]): Promise<void>;
   setGarant(user: string, garant: boolean): Promise<void>;
+  setClient(id: string, patch: Partial<Pick<Client, "company" | "web" | "contact_name" | "email" | "phone" | "note">>): Promise<void>;
   setProject(id: string, patch: Partial<Pick<Project, "status" | "ambassador" | "started_on" | "due_on">>): Promise<void>;
   saveNote(n: AdminNote): Promise<void>;
   audit(url: string): Promise<Run>;

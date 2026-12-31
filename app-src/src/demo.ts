@@ -140,6 +140,7 @@ export const demoApi: Api = {
   async setGarant(user, garant) { Object.assign(db.profiles.find((p) => p.user_id === user)!, garant ? { garant, status: "schvaleny" } : { garant }); },
   async setStatus(user, status) { db.profiles.find((p) => p.user_id === user)!.status = status; },
   async saveNote(n) { db.notes = [...db.notes.filter((x) => x.user_id !== n.user_id), n]; },
+  async setClient(i, patch) { Object.assign(db.clients.find((c) => c.id === i)!, patch); },
   async setProject(i, patch) { Object.assign(db.projects.find((p) => p.id === i)!, patch); },
   async audit(url) {
     await new Promise((r) => setTimeout(r, 1400));
