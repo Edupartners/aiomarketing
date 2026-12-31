@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { track } from "./Cookies";
 import { sb } from "./supabase";
 import { Field, read, useApp } from "./ui";
@@ -99,7 +99,49 @@ export function GarantFields({ v }: { v?: Profile }) {
     <label className="check"><input type="checkbox" name="public_profile" defaultChecked={v?.public_profile} /><span>Souhlasím se zveřejněním na stránce Lidé: fotka, jméno, obor, zkušenosti a odkaz. Kdykoli to vypnu v profilu.</span></label></>;
 }
 
+const inviteToken = () => /^#pozvanka\/([0-9a-f-]{36})$/.exec(location.hash)?.[1];
+const Terms = () => <><label className="check"><input type="checkbox" name="consent" required /><span>Jednám za firmu nebo jako podnikatel a souhlasím s <a href="#podminky" target="_blank">obchodními podmínkami</a>. Vím, že na zakázkách pracují absolventi, kteří získávají praxi.</span></label>
+  <p className="meta">Jak s údaji zacházíme, najdete v <a href="#soukromi" target="_blank">ochraně osobních údajů</a>.</p></>;
+type Info = { company: string; contact_name: string | null; email: string | null };
+
+/** Zástupce firmy otevřel pozvánku. Údaje už zapsal správce, chybí jen heslo a souhlas. */
+export function InvitePage() {
+  const token = inviteToken(), [info, setInfo] = useState<Info | null | undefined>(), [msg, setMsg] = useState<Msg>(null), [busy, setBusy] = useState(false), [sent, setSent] = useState(""), [have, setHave] = useState(false);
+  useEffect(() => { if (!token) return setInfo(null); void sb.rpc("aio_invite_info", { p_token: token }).then(({ data, error }) => { if (error) setMsg({ bad: true, text: cesky(error.message) }); setInfo(data?.[0] ?? null); }); }, [token]);
+  if (info === undefined) return <main className="gate"><p role="status">Načítám…</p></main>;
+  if (!info) return <main className="gate"><h1>Pozvánka už neplatí</h1><p>Buď už ji někdo použil, nebo uplynulo 30 dní. Pokud účet máte, <a href="#prihlaseni">přihlaste se</a>. Jinak zavolejte na 606 663 826 a pošleme novou.</p><Note m={msg} /></main>;
+  if (sent) return <main className="gate"><h1>Podívejte se do e-mailu</h1><p>Na {sent} jsme poslali odkaz. Kliknutím potvrdíte, že je e-mail váš, a firma {info.company} bude vaše.</p><p className="meta">Pokud už účet na micek.academy máte, e-mail nepřijde. <button className="link" onClick={() => { setSent(""); setHave(true); }}>Přihlaste se</button> svým stávajícím heslem.</p></main>;
+  return <main className="gate"><h1>{info.company}</h1><p>{have ? "Přihlaste se účtem, který už máte, a firmu k němu připojíme." : "Účet je připravený. Zvolte si heslo a můžete dovnitř."}</p>
+    <form onSubmit={async (e) => {
+      const f = read(e), email = String(f.email), password = String(f.password); setBusy(true); setMsg(null);
+      const { data, error } = have ? await sb.auth.signInWithPassword({ email, password }) : await sb.auth.signUp({ email, password, options: { emailRedirectTo: back(), data: { app: "aio", role: "klient", invite: token, name: f.full_name, terms: TERMS } } });
+      setBusy(false);
+      if (error) return setMsg({ bad: true, text: cesky(error.message) });
+      if (!have) { track("sign_up", { method: "pozvanka" }); if (!data.session) setSent(email); }
+    }} key={String(have)}>
+      {!have && <Field label="Jméno a příjmení"><input name="full_name" required minLength={2} maxLength={120} autoComplete="name" defaultValue={info.contact_name ?? ""} /></Field>}
+      <Field label="E-mail"><input name="email" type="email" required autoComplete="email" defaultValue={info.email ?? ""} /></Field>
+      <Field label="Heslo" hint={have ? undefined : "Aspoň 10 znaků. Nepoužívejte heslo odjinud."}><input name="password" type="password" required minLength={have ? undefined : 10} autoComplete={have ? "current-password" : "new-password"} /></Field>
+      {!have && <Terms />}<Note m={msg} /><button className="btn primary wide" disabled={busy}>{have ? "Přihlásit se" : "Vytvořit účet"}</button></form>
+    <p><button className="link" onClick={() => { setHave(!have); setMsg(null); }}>{have ? "Účet ještě nemám" : "Už mám účet na AIO marketing nebo micek.academy"}</button></p></main>;
+}
+
+/** Po potvrzení e-mailu se firma připojí sama. Kdo se přihlásil starším účtem, potvrdí ještě podmínky. */
+function AcceptInvite({ token, onFail }: { token: string; onFail: () => void }) {
+  const { api, data, run, busy } = useApp(), m = data.meta, auto = m.invite === token && !!m.terms, tried = useRef(false), [bad, setBad] = useState(false);
+  const accept = async (name: string | null, terms: string) => { if (await run(() => api.call("aio_accept_invite", { p_token: token, p_name: name, p_terms: terms }), "Vítejte, účet je připravený.")) location.hash = ""; else setBad(true); };
+  useEffect(() => { if (auto && !tried.current) { tried.current = true; void accept(m.name ?? null, m.terms!); } }, []);
+  if (bad) return <main className="gate"><h1>Firmu se nepodařilo připojit</h1><p>Zavolejte na 606 663 826 a pošleme novou pozvánku. Nebo firmu založte sami.</p><button className="btn" onClick={onFail}>Založit firmu ručně</button></main>;
+  if (auto) return <main className="gate"><p role="status">Připravuji váš účet…</p></main>;
+  return <main className="gate"><h1>Připojit firmu k účtu</h1><p>Jste přihlášení jako {data.email}.</p><form onSubmit={(e) => { read(e); void accept(m.name ?? null, TERMS); }}><Terms /><button className="btn primary wide" disabled={busy}>Připojit firmu</button></form></main>;
+}
+
 export function Onboarding() {
+  const { data } = useApp(), [skip, setSkip] = useState(false), token = inviteToken() ?? data.meta.invite;
+  return token && !skip ? <AcceptInvite token={token} onFail={() => { location.hash = ""; setSkip(true); }} /> : <Questions />;
+}
+
+function Questions() {
   const { run, api, data, busy } = useApp();
   const m = data.meta, saved = loadSaved(), audit = saved?.run.id ?? m.audit ?? null, web = saved?.run.url ?? m.web ?? "", goal = saved?.goal ?? m.goal ?? null;
   const [garant, setGarant] = useState(m.garant === true || location.hash === "#garant");

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Empty, Field, Reveal, Section, hod, kc, read, useApp, den } from "./ui";
-import type { Share, Task } from "./types";
+import type { Client, Share, Task } from "./types";
 import { GarantFields, ProfileFields } from "./Auth";
 import { Chat } from "./Client";
 
@@ -68,11 +68,32 @@ export function MyWork() {
 
 export function AddFirm() {
   const { api, run, busy } = useApp();
-  return <Reveal primary label="Zapsat firmu">{(close) => <form onSubmit={async (e) => { const p = read(e); if (await run(() => api.call("aio_add_lead", { p }), "Firma je zapsaná.")) close(); }}>
+  return <Reveal primary label="Zapsat firmu">{(close) => <form onSubmit={async (e) => { const p = read(e); if (await run(() => api.call("aio_add_lead", { p }), "Firma je zapsaná. Teď můžete pozvat zástupce.")) close(); }}>
         <div className="two"><Field label="Firma"><input name="company" required minLength={2} maxLength={160} /></Field><Field label="Web"><input name="web" maxLength={300} /></Field>
-          <Field label="Kontaktní osoba"><input name="contact_name" maxLength={120} /></Field><Field label="E-mail" hint="Podle něj se firma spojí s účtem, až se zaregistruje."><input name="email" type="email" maxLength={200} /></Field><Field label="Telefon"><input name="phone" type="tel" maxLength={40} /></Field></div>
+          <Field label="Kontaktní osoba"><input name="contact_name" maxLength={120} /></Field><Field label="E-mail" hint="Nepovinné. Pozvánku jde poslat i jinak."><input name="email" type="email" maxLength={200} /></Field><Field label="Telefon"><input name="phone" type="tel" maxLength={40} /></Field></div>
         <Field label="Co firma potřebuje"><textarea name="note" rows={3} maxLength={2000} /></Field>
         <button className="btn primary" disabled={busy}>Uložit firmu</button></form>}</Reveal>;
+}
+
+/** Pozvánka zástupce: firma je zapsaná, on si jen zvolí heslo a potvrdí podmínky. */
+export function Invite({ c, small }: { c: Client; small?: boolean }) {
+  const { api, run, busy } = useApp(), [link, setLink] = useState("");
+  const text = `Dobrý den,
+
+připravili jsme pro firmu ${c.company} účet v AIO marketing. Uvidíte v něm, jak práce pokračuje, najdete tam soubory a můžete nám psát.
+
+Nic nevyplňujete, stačí si zvolit heslo:
+${link}
+
+Odkaz je jen pro vás, platí 30 dní a použít jde jednou.
+
+Kdybyste si nevěděli rady, zavolejte na 606 663 826.
+
+AIO marketing, Edu Partners`;
+  if (!link) return <>{!small && <p className="meta">Firma nemá účet. Pracovat můžete i bez něj.</p>}<button type="button" className={small ? "link" : "btn primary"} disabled={busy} onClick={() => run(async () => { const t = await api.invite(c.id); setLink(`${location.origin === "null" ? "https://aiomarketing.cz" : location.origin}/app/#pozvanka/${t}`); })}>Pozvat zástupce</button></>;
+  return <div className="reveal"><p><strong>Odkaz pro firmu {c.company}</strong></p><input readOnly value={link} aria-label="Odkaz s pozvánkou" onFocus={(e) => e.target.select()} />
+    <p className="meta">Platí 30 dní a jen jednou. Kdo ho má, může se k firmě připojit, proto ho pošlete jen zástupci.</p>
+    <p className="filters"><a className="btn primary" href={`mailto:${encodeURIComponent(c.email ?? "")}?subject=${encodeURIComponent("Váš účet v AIO marketing")}&body=${encodeURIComponent(text)}`}>Napsat e-mail</a><button type="button" className="btn" onClick={() => run(() => navigator.clipboard.writeText(text), "Pozvánka je zkopírovaná.")}>Zkopírovat pozvánku</button></p></div>;
 }
 
 export function Leads() {
@@ -84,7 +105,7 @@ export function Leads() {
     <Section title="Firmy, které jste přivedli">
       <p>Nabídněte firmě základní GEO audit zdarma. Zapište ji sem ještě před hovorem, ať ji neoslovuje víc lidí najednou.</p>
       <AddFirm />
-      {mine.length ? <table><thead><tr><th>Firma</th><th>Web</th><th>Stav</th></tr></thead><tbody>{mine.map((c) => <tr key={c.id}><td>{c.company}</td><td>{c.web}</td><td>{data.projects.some((p) => p.client_id === c.id) ? "Má zakázku" : c.user_id ? "Zaregistrovaná" : "Zapsaná"}</td></tr>)}</tbody></table> : <Empty>Zatím jste nezapsali žádnou firmu.</Empty>}
+      {mine.length ? <table><thead><tr><th>Firma</th><th>Web</th><th>Stav</th><th></th></tr></thead><tbody>{mine.map((c) => <tr key={c.id}><td>{c.company}</td><td>{c.web}</td><td>{data.projects.some((p) => p.client_id === c.id) ? "Má zakázku" : c.user_id ? "Zaregistrovaná" : "Zapsaná"}</td><td>{!c.user_id && <Invite c={c} small />}</td></tr>)}</tbody></table> : <Empty>Zatím jste nezapsali žádnou firmu.</Empty>}
     </Section>
   </>;
 }
